@@ -136,10 +136,10 @@
           </div>
         </div>
 
-        <!-- CV Upload + Textarea -->
+        <!-- CV Upload (ohne sichtbare Textarea-Box) -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <label for="cv-text" class="block text-sm font-semibold text-slate-800">
+            <label for="cv-file" class="block text-sm font-semibold text-slate-800">
               <span data-i18n="cvLabel">Dein Lebenslauf oder Skill-Profil</span> <span class="text-rose-500">*</span>
             </label>
             <button type="button" onclick="loadSampleCV()"
@@ -152,7 +152,7 @@
           <!-- Dropzone für TXT und PDF -->
           <div id="drop-zone"
             onclick="document.getElementById('cv-file').click()"
-            class="border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-xl p-4 text-center cursor-pointer transition mb-3">
+            class="border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-xl p-5 text-center cursor-pointer transition">
             <input id="cv-file" type="file" accept=".txt,.pdf,.md,.csv" class="hidden" onchange="handleFileSelect(event)" />
             <div class="flex items-center justify-center gap-2 text-sm text-slate-600">
               <span class="text-blue-600 font-semibold" data-i18n="uploadAction">☁️ Datei hochladen</span>
@@ -160,25 +160,20 @@
             </div>
           </div>
 
-          <!-- Saubere grüne Statuskarte für hochgeladene PDF/TXT Datei (niemals PDF-Rohcode!) -->
-          <div id="file-status-box" class="hidden mb-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+          <!-- Kompakte grüne Bestätigungs-Box (kein ausgelesener Rohtext auf Screen 1) -->
+          <div id="file-status-box" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div id="file-status-badge" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">PDF</div>
               <div class="min-w-0">
                 <p id="file-status-name" class="text-sm font-semibold text-slate-900 truncate">Lebenslauf.pdf</p>
-                <p id="file-status-meta" class="text-xs text-emerald-700">Erfolgreich als Klartext eingelesen – bereit zur Analyse</p>
+                <p id="file-status-meta" class="text-xs text-emerald-700">Erfolgreich eingelesen – bereit zur Analyse</p>
               </div>
             </div>
-            <button type="button" onclick="clearUploadedFile()" title="Datei entfernen"
+            <button type="button" onclick="clearUploadedFile()" title="Profil entfernen"
               class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-white transition">
               ✕
             </button>
           </div>
-
-          <!-- Lesbares Klartextfeld -->
-          <textarea id="cv-text" rows="6"
-            placeholder="Füge hier deinen Lebenslauf, deine bisherigen Stationen im Bereich IT / Software-Testing / QA oder deine wichtigsten Kenntnisse ein..."
-            class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm text-slate-800 leading-relaxed"></textarea>
         </div>
 
         <!-- Submit Button -->
@@ -519,7 +514,7 @@
     let savedCourses = new Set();
     let liveApiJobs = [];
     let isFetchingJobs = false;
-
+    let cvContent = '';
     // ==================== MEHRSPRACHIGKEIT (DE / EN / RO) ====================
     const i18n = {
       de: {
@@ -738,8 +733,8 @@
 
     // ==================== NAVIGATION ====================
     function goToStep(step) {
-      if (step > 1 && !document.getElementById('cv-text').value.trim()) {
-        showNotification('Bitte gib zuerst deinen Lebenslauf ein oder lade ein Beispiel.');
+      if (step > 1 && !cvContent.trim()) {
+        showNotification('Bitte lade zuerst deinen Lebenslauf hoch oder nutze das Beispiel-Profil.');
         return;
       }
       currentStep = step;
@@ -789,25 +784,24 @@
       const statusBadge = document.getElementById('file-status-badge');
       const statusName = document.getElementById('file-status-name');
       const statusMeta = document.getElementById('file-status-meta');
-      const cvTextarea = document.getElementById('cv-text');
 
       try {
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          showNotification('PDF wird sauber als Klartext ausgelesen...');
+          showNotification('PDF wird im Hintergrund ausgelesen...');
           const buffer = await file.arrayBuffer();
           const { text, numPages } = await extractTextFromPDF(buffer);
 
           if (!text || text.length < 15) {
-            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte füge deinen Text direkt ein.');
+            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte wähle eine Text-PDF oder nutze das Beispiel-Profil.');
             return;
           }
 
-          cvTextarea.value = text;
+          cvContent = text;
           statusBadge.textContent = 'PDF';
           statusName.textContent = file.name;
-          statusMeta.textContent = `Erfolgreich ausgelesen (${numPages} ${numPages === 1 ? 'Seite' : 'Seiten'} Klartext) – bereit zur Analyse`;
+          statusMeta.textContent = `PDF erfolgreich eingelesen (${numPages} ${numPages === 1 ? 'Seite' : 'Seiten'}) – bereit zur Analyse`;
           statusBox.classList.remove('hidden');
-          showNotification(`PDF „${file.name}“ (${numPages} Seiten) sauber eingelesen!`);
+          showNotification(`PDF „${file.name}“ bereit zur Analyse!`);
         } else {
           const text = await file.text();
           // Schutz vor binärem PDF-Code in falsch benannten Dateien
@@ -815,23 +809,23 @@
             showNotification('Bitte lade die Datei als echte .pdf hoch, damit sie sauber entpackt wird.');
             return;
           }
-          cvTextarea.value = text.trim();
+          cvContent = text.trim();
           statusBadge.textContent = 'TXT';
           statusName.textContent = file.name;
           statusMeta.textContent = 'Textdatei erfolgreich eingelesen – bereit zur Analyse';
           statusBox.classList.remove('hidden');
-          showNotification(`Datei „${file.name}“ geladen!`);
+          showNotification(`Datei „${file.name}“ bereit zur Analyse!`);
         }
       } catch (err) {
         console.error(err);
-        showNotification('Fehler beim Lesen der PDF. Du kannst deinen Lebenslauf auch direkt per Kopieren & Einfügen eintragen.');
+        showNotification('Fehler beim Lesen der Datei. Bitte versuche eine andere PDF/TXT oder nutze das Beispiel-Profil.');
       }
     }
 
     function clearUploadedFile() {
       document.getElementById('cv-file').value = '';
       document.getElementById('file-status-box').classList.add('hidden');
-      document.getElementById('cv-text').value = '';
+      cvContent = '';
     }
 
     // Drag & Drop für Datei-Upload
@@ -855,7 +849,7 @@
       if (!document.getElementById('user-name').value.trim()) {
         document.getElementById('user-name').value = 'Oana Alina May';
       }
-      document.getElementById('cv-text').value =
+      cvContent =
 `Senior Quality Assurance (QA) Specialist – 15 Jahre Berufserfahrung in Software-Testing, Qualitätssicherung & Prozessanalyse
 
 Kernkompetenzen:
@@ -865,14 +859,19 @@ Kernkompetenzen:
 - Schnittstellen-Kommunikation zwischen Fachabteilung, Entwicklung, Produktmanagement und Kundensupport
 - Strukturierte Arbeitsweise, hohe Sorgfalt, ruhiges Arbeiten auch bei komplexen Abläufen
 - Sprachen: Deutsch, Englisch, Rumänisch`;
-      document.getElementById('file-status-box').classList.add('hidden');
+
+      const statusBox = document.getElementById('file-status-box');
+      document.getElementById('file-status-badge').textContent = 'QA';
+      document.getElementById('file-status-name').textContent = 'Beispiel-Profil (15 Jahre QA-Erfahrung)';
+      document.getElementById('file-status-meta').textContent = 'Profil erfolgreich geladen – bereit zur Analyse';
+      statusBox.classList.remove('hidden');
       showNotification('Beispiel-Lebenslauf (15 Jahre QA-Erfahrung) geladen!');
     }
 
     // ==================== SCREEN 2: ANALYSE & SKILL-ERKENNUNG ====================
     function startAnalysis() {
       const name = document.getElementById('user-name').value.trim();
-      const cv = document.getElementById('cv-text').value.trim();
+      const cv = cvContent.trim();
 
       if (!name) {
         showNotification('Bitte gib deinen Namen ein.');
@@ -880,12 +879,7 @@ Kernkompetenzen:
         return;
       }
       if (!cv) {
-        showNotification('Bitte füge deinen Lebenslauf ein oder lade eine Datei hoch.');
-        document.getElementById('cv-text').focus();
-        return;
-      }
-      if (cv.startsWith('%PDF-') || cv.includes('endobj')) {
-        showNotification('Im Textfeld befindet sich noch binärer PDF-Code. Bitte lade die Datei neu hoch oder klicke auf X.');
+        showNotification('Bitte lade zuerst deinen Lebenslauf hoch oder klicke auf „Beispiel-Lebenslauf laden“.');
         return;
       }
 
@@ -925,7 +919,7 @@ Kernkompetenzen:
 
     function renderAnalysisScreen() {
       const name = document.getElementById('user-name').value.trim() || 'Dir';
-      const cv = document.getElementById('cv-text').value;
+      const cv = cvContent;
 
       document.getElementById('analysis-greeting').textContent =
         currentLang === 'en' ? `Welcome, ${name}! Your Career & Strength Analysis` :
@@ -1240,7 +1234,7 @@ Kernkompetenzen:
     }
 
     function calculateMatchScore(job) {
-      const cv = (document.getElementById('cv-text').value || '').toLowerCase();
+      const cv = (cvContent || '').toLowerCase();
       const text = `${job.title} ${job.type} ${job.location}`.toLowerCase();
       let score = 74;
       if (/qa|quality|test|support|customer|kunden|büro|office|admin|ausbildung/i.test(text)) score += 14;
