@@ -824,9 +824,62 @@
     }
 
     // ==================== ECHTER PDF- & TXT-PARSER (OHNE ROHCODE!) ====================
+    function extractCandidateName(text, fileName) {
+      // 1. Aus dem Inhalt (erste Zeilen) nach Vor- & Nachname suchen
+      const lines = (text || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+
+      const blacklist = /^(lebenslauf|curriculum|vitae|resume|profil|kontakt|adresse|telefon|email|e-mail|senior|quality|assurance|tester|engineer|specialist|diplom|informatiker)/i;
+
+      for (const line of lines) {
+        // Falls mehrere Spalten durch Komma/Semikolon/Pipe getrennt sind (z. B. CSV)
+        const parts = line.split(/[;,|]/).map(p => p.trim()).filter(Boolean);
+        for (const part of parts) {
+          const cleaned = part.replace(/^(name|bewerber|candidate)\s*:\s*/i, '').trim();
+          const words = cleaned.split(/\s+/);
+          if (
+            words.length >= 2 &&
+            words.length <= 4 &&
+            !blacklist.test(cleaned) &&
+            !/\d|@|http|www\.|\.de|\.com/i.test(cleaned) &&
+            words.every(w => /^[A-ZÄÖÜÂÎȘȚ][a-zäöüßâîșț-]+$/.test(w))
+          ) {
+            return cleaned;
+          }
+        }
+      }
+
+      // 2. Fallback: Aus dem Dateinamen (z. B. "Lebenslauf Oana Alina May.pdf" -> "Oana Alina May")
+      if (fileName) {
+        const base = fileName
+          .replace(/\.[^.]+$/, '')
+          .replace(/\b(lebenslauf|cv|resume|profil|aktualisiert|neu|final|2025|2026|2027)\b/gi, ' ')
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const words = base.split(' ').filter(Boolean);
+        if (words.length >= 2 && words.length <= 4 && !/\d/.test(base)) {
+          return words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+      }
+      return '';
+    }
+
+    function autoFillUserName(text, fileName) {
+      const nameInput = document.getElementById('user-name');
+      if (!nameInput) return;
+      const detectedName = extractCandidateName(text, fileName);
+      if (detectedName) {
+        nameInput.value = detectedName;
+      }
+    }
+
     async function extractTextFromPDF(arrayBuffer) {
       if (!window.pdfjsLib) {
-        throw new Error('PDF.js konnte nicht geladen werden.');
+        throw new Error('PDF-Bibliothek konnte nicht geladen werden.');
       }
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
@@ -857,11 +910,12 @@
           const { text, numPages } = await extractTextFromPDF(buffer);
 
           if (!text || text.length < 15) {
-            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte wähle eine Text-PDF oder nutze das Beispiel-Profil.');
+            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte Text-PDF oder TXT/CSV nutzen.');
             return;
           }
 
           cvContent = text;
+          autoFillUserName(text, file.name);
           uploadedFileState = { kind: 'pdf', fileName: file.name, pages: numPages };
           statusBadge.textContent = 'PDF';
           updateFileStatusUI();
@@ -869,21 +923,21 @@
           showNotification(dict.notifPdfReady(file.name));
         } else {
           const text = await file.text();
-          // Schutz vor binärem PDF-Code in falsch benannten Dateien
-          if (text.startsWith('%PDF-') || text.includes('endobj')) {
-            showNotification('Bitte lade die Datei als echte .pdf hoch, damit sie sauber entpackt wird.');
+          if (text.startsWith('%PDF-')) {
+            showNotification('Bitte lade die PDF-Datei direkt hoch.');
             return;
           }
           cvContent = text.trim();
+          autoFillUserName(cvContent, file.name);
           uploadedFileState = { kind: 'txt', fileName: file.name };
-          statusBadge.textContent = 'TXT';
+          statusBadge.textContent = file.name.toLowerCase().endsWith('.csv') ? 'CSV' : 'TXT';
           updateFileStatusUI();
           statusBox.classList.remove('hidden');
           showNotification(dict.notifTxtReady(file.name));
         }
       } catch (err) {
         console.error(err);
-        showNotification('Fehler beim Lesen der Datei. Bitte versuche eine andere PDF/TXT oder nutze das Beispiel-Profil.');
+        showNotification('Fehler beim Lesen der Datei. Bitte erneut versuchen oder das Beispiel-Profil laden.');
       }
     }
 
@@ -894,22 +948,24 @@
       uploadedFileState = null;
     }
 
-    // Drag & Drop für Datei-Upload
+    // Drag & Drop auf der Upload-Fläche
     const dropZone = document.getElementById('drop-zone');
-    dropZone.addEventListener('dragover', e => {
-      e.preventDefault();
-      dropZone.classList.add('border-blue-500', 'bg-blue-50/50');
-    });
-    dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
-    });
-    dropZone.addEventListener('drop', async e => {
-      e.preventDefault();
-      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        await processUploadedFile(e.dataTransfer.files[0]);
-      }
-    });
+    if (dropZone) {
+      dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropZone.classList.add('border-blue-500', 'bg-blue-50/50');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+      });
+      dropZone.addEventListener('drop', async e => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          await processUploadedFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
 
     function loadSampleCV() {
       const dict = i18n[currentLang] || i18n.de;
@@ -917,7 +973,8 @@
         document.getElementById('user-name').value = 'Oana Alina May';
       }
       cvContent =
-`Senior Quality Assurance (QA) Specialist – 15 Jahre Berufserfahrung in Software-Testing, Qualitätssicherung & Prozessanalyse
+`Oana Alina May
+Senior Quality Assurance (QA) Specialist – 15 Jahre Berufserfahrung in Software-Testing, Qualitätssicherung & Prozessanalyse
 
 Kernkompetenzen:
 - 15 Jahre Erfahrung im manuellen und systematischen Software-Testing (Web, Mobile, Enterprise-Anwendungen)
@@ -927,26 +984,25 @@ Kernkompetenzen:
 - Strukturierte Arbeitsweise, hohe Sorgfalt, ruhiges Arbeiten auch bei komplexen Abläufen
 - Sprachen: Deutsch, Englisch, Rumänisch`;
 
-      const statusBox = document.getElementById('file-status-box');
       uploadedFileState = { kind: 'sample' };
-      document.getElementById('file-status-badge').textContent = 'QA';
+      const statusBox = document.getElementById('file-status-box');
+      const statusBadge = document.getElementById('file-status-badge');
+      statusBadge.textContent = 'QA';
       updateFileStatusUI();
       statusBox.classList.remove('hidden');
       showNotification(dict.notifSampleReady);
     }
 
-    // ==================== SCREEN 2: ANALYSE & SKILL-ERKENNUNG ====================
+    // ==================== ANALYSE-LOGIK ====================
     function startAnalysis() {
       const dict = i18n[currentLang] || i18n.de;
       const name = document.getElementById('user-name').value.trim();
-      const cv = cvContent.trim();
 
       if (!name) {
         showNotification(dict.notifEnterName);
-        document.getElementById('user-name').focus();
         return;
       }
-      if (!cv) {
+      if (!cvContent.trim()) {
         showNotification(dict.notifUploadFirst);
         return;
       }
@@ -957,7 +1013,7 @@ Kernkompetenzen:
       setTimeout(() => {
         renderAnalysisScreen();
         goToStep(2);
-      }, 500);
+      }, 650);
     }
 
     function detectSkillsFromCV(cvText) {
@@ -975,11 +1031,11 @@ Kernkompetenzen:
       const matched = skillMap.filter(s => lower.includes(s.key)).map(s => s.label);
       if (matched.length < 4) {
         return [
-          '15+ Jahre QA- & Qualitäts-Fundament',
           'Qualitätsbewusstsein & Detailgenauigkeit',
           'Strukturierte Prozessanalyse',
           'Systematisches Test-Design',
-          'Schnittstellen- & Kundenkommunikation'
+          'Technisches Systemverständnis',
+          'Schnittstellen-Kommunikation'
         ];
       }
       return matched;
@@ -987,7 +1043,7 @@ Kernkompetenzen:
 
     function renderAnalysisScreen() {
       const name = document.getElementById('user-name').value.trim() || 'Dir';
-      const cv = cvContent;
+      const hasLongQa = /15|qa|quality|test/i.test(cvContent);
 
       document.getElementById('analysis-greeting').textContent =
         currentLang === 'en' ? `Welcome, ${name}! Your Career & Strength Analysis` :
@@ -996,21 +1052,23 @@ Kernkompetenzen:
 
       document.getElementById('qa-foundation-text').textContent =
         currentLang === 'en'
-          ? 'Your 15 years of QA experience remain a core part of you – even when exploring a new path. Structure, precision, and calm problem-solving make you immediately valuable in all three directions.'
+          ? 'Your 15 years of QA experience remain a core part of you – even when exploring new directions. Structure, precision, and calm problem-solving make you immediately valuable in every one of these three paths.'
           : currentLang === 'ro'
-          ? 'Cei 15 ani de experiență în QA rămân parte din tine – chiar și atunci când alegi o direcție nouă. Structura, atenția la detalii și rezolvarea calmă a problemelor te fac valoros în toate cele trei opțiuni.'
-          : 'Deine 15-jährige QA-Erfahrung bleibt ein fester Teil von dir – selbst wenn du dich beruflich neu ausrichtest. Struktur, Sorgfalt und ruhige Problemlösung machen dich in jeder dieser drei Optionen sofort wertvoll.';
+          ? 'Cei 15 ani de experiență în QA rămân parte din tine – chiar și atunci când alegi o direcție nouă. Structura, atenția la detalii și calmul tău te fac valoros în oricare dintre aceste trei opțiuni.'
+          : hasLongQa
+          ? 'Deine 15-jährige QA-Erfahrung bleibt ein fester Teil von dir – selbst wenn du dich beruflich neu ausrichtest. Struktur, Sorgfalt und ruhige Problemlösung machen dich in jeder dieser drei Optionen sofort wertvoll.'
+          : 'Deine analytischen Stärken und deine strukturierte Arbeitsweise bilden ein starkes Fundament für alle drei regionalen und digitalen Wege.';
 
-      const skills = detectSkillsFromCV(cv);
+      const skills = detectSkillsFromCV(cvContent);
       const container = document.getElementById('detected-skills');
       container.innerHTML = skills.map(s =>
-        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80">
+        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70">
           <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>${s}
         </span>`
       ).join('');
     }
 
-    // ==================== SCREEN 3: WEITERBILDUNG, SPRACHE & LIVE-STELLENSUCHE ====================
+    // ==================== SCREEN 3: WEITERBILDUNG, SPRACHE & LIVE-JOBS ====================
     const directionData = {
       1: {
         badge: 'Option 1 • Region Falkensee, Dallgow & Spandau',
@@ -1021,16 +1079,14 @@ Kernkompetenzen:
             id: 'c1-1',
             title: 'Bewerbungs- & Profil-Werkstatt: 15 Jahre Praxis als Trumpf für Ausbildung 2027',
             provider: 'IHK Potsdam / Agentur für Arbeit Nauen & Spandau',
-            duration: '2 Wochen • Kostenfreie Beratung',
-            funding: 'Kostenfrei über Berufsberatung',
+            duration: '2 Wochen • Kostenfrei / Beratung',
             desc: 'Übersetze deine bisherige Berufserfahrung überzeugend für Ausbildungsbetriebe in Falkensee, Dallgow-Döberitz und Spandau.'
           },
           {
             id: 'c1-2',
             title: 'Vorbereitungskurs IT- & Kaufmännische Grundlagen (MS Office, ERP, Prozesse)',
             provider: 'VHS Havelland / Bildungsanbieter (AZAV)',
-            duration: '4 Wochen • Hybrid',
-            funding: 'Bildungsgutschein / AZAV möglich',
+            duration: '4 Wochen • Bildungsgutschein möglich',
             desc: 'Frischt kaufmännische Abläufe, Excel/Office und moderne digitale Büroprozesse vor Ausbildungsstart 2027 auf.'
           },
           {
@@ -1038,45 +1094,41 @@ Kernkompetenzen:
             title: 'Umschulung vs. Reguläre Ausbildung 2027 – Förder-Check',
             provider: 'Bundesagentur für Arbeit (KURSNET)',
             duration: 'Individueller Termin',
-            funding: '100 % Förderung möglich',
             desc: 'Prüfe, ob neben der regulären Ausbildung 2027 auch eine verkürzte Umschulung mit voller Förderung infrage kommt.'
           }
         ],
         portals: [
-          { label: 'Bundesagentur: Ausbildung 2027 Falkensee (+15 km)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=14612%20Falkensee&umkreis=15' },
+          { label: 'Bundesagentur: Ausbildung 2027 Falkensee & Umgebung', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=Falkensee&umkreis=15' },
           { label: 'Ausbildung.de: Falkensee / Dallgow / Spandau', url: 'https://www.ausbildung.de/suche/?search=2027&where=Dallgow-D%C3%B6beritz' },
-          { label: 'IHK Lehrstellenbörse Brandenburg / Potsdam', url: 'https://www.ihk-lehrstellenboerse.de/jobs/suche?query=Informatik+Kaufmann&location=Falkensee&radius=20' },
-          { label: 'StepStone: Ausbildung 2027 Berlin-Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-2027/in-berlin-spandau' },
-          { label: 'Indeed: Ausbildung 2027 Dallgow & Spandau', url: 'https://de.indeed.com/jobs?q=Ausbildung+2027&l=Dallgow-D%C3%B6beritz&radius=15' }
+          { label: 'IHK Lehrstellenbörse Brandenburg / Potsdam', url: 'https://www.ihk-lehrstellenboerse.de/' },
+          { label: 'StepStone: Ausbildung 2027 Berlin-Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-2027/in-berlin-spandau' }
         ]
       },
       2: {
         badge: 'Option 2 • Direkt vor der Haustür',
-        title: 'Jobs in der Nähe: Büro / Havelpark / Karls Erlebnis-Dorf Elstal',
+        title: 'Jobs in der Nähe: Büro / Havelpark / Karls',
         defaultFilter: 'karls',
         courses: [
           {
             id: 'c2-1',
             title: 'Büromanagement, Auftragsabwicklung & Moderne Office-Organisation',
-            provider: 'DEKRA / WBS Training (AZAV)',
-            duration: '4–8 Wochen • Online / Präsenz',
-            funding: '100 % Bildungsgutschein (AZAV)',
-            desc: 'Ideal für den direkten Einstieg in lokale Büros, im Havelpark Dallgow oder bei Karls Erlebnis-Dorf in Elstal.'
+            provider: 'Dekra / WBS Training (AZAV)',
+            duration: '4–8 Wochen • 100 % förderfähig',
+            desc: 'Ideal für den direkten Einstieg in lokale Büros, im Havelpark Dallgow oder bei Karls in Elstal.'
           },
           {
             id: 'c2-2',
             title: 'Qualitäts- & Prozessmanagement im Dienstleistungs- & Handelsumfeld',
             provider: 'TÜV Akademie / IHK',
             duration: '3 Wochen • Zertifikat',
-            funding: 'AVGS / Bildungsgutschein',
             desc: 'Verbindet deine 15 Jahre QA-Blick mit Servicequalität, Reklamationsbearbeitung und Filial-/Betriebsabläufen.'
           }
         ],
         portals: [
-          { label: 'Karriere bei Karls Erlebnis-Dorf (Elstal)', url: 'https://www.karls.de/jobs/?location=Elstal' },
-          { label: 'Bundesagentur: Jobs in Dallgow-Döberitz & Havelpark', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&wo=14624%20Dallgow-D%C3%B6beritz&umkreis=10' },
-          { label: 'Indeed: Büro, Havelpark & Karls Elstal', url: 'https://de.indeed.com/jobs?q=Havelpark+OR+B%C3%BCro+OR+Karls&l=Dallgow-D%C3%B6beritz&radius=10' },
-          { label: 'StepStone: Büro & Verwaltung Falkensee / Spandau', url: 'https://www.stepstone.de/jobs/b%C3%BCro-verwaltung/in-falkensee?radius=15' }
+          { label: 'Karriere bei Karls Erlebnis-Dorf (Elstal)', url: 'https://karls.de/jobs/' },
+          { label: 'Bundesagentur: Jobs in Dallgow-Döberitz & Havelpark', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&wo=Dallgow-D%C3%B6beritz&umkreis=10' },
+          { label: 'Indeed: Büro & Verwaltung Falkensee / Dallgow', url: 'https://de.indeed.com/jobs?q=B%C3%BCro+Verwaltung&l=Dallgow-D%C3%B6beritz&radius=10' },
+          { label: 'StepStone: Jobs in Falkensee & Spandau', url: 'https://www.stepstone.de/jobs/in-falkensee?radius=10' }
         ]
       },
       3: {
@@ -1087,25 +1139,23 @@ Kernkompetenzen:
           {
             id: 'c3-1',
             title: 'ISTQB Certified Tester Foundation Level (CTFL 4.0) – Auffrischung',
-            provider: 'ISTQB / GASQ (100 % Online)',
+            provider: 'ISTQB / Gasq (Online)',
             duration: '2–3 Wochen • International anerkannt',
-            funding: 'Bildungsgutschein (AZAV) möglich',
             desc: 'Macht deine 15 Jahre praktische QA-Erfahrung auf dem Papier sofort für Remote-Recruiter sichtbar.'
           },
           {
             id: 'c3-2',
             title: 'Customer Success, Zendesk/Jira Service Management & Remote Support',
-            provider: 'Digital Career Institute / Coursera',
+            provider: 'Coursera / Udemy / Bildungsträger',
             duration: '3 Wochen • Praxisnah',
-            funding: 'AZAV-förderfähig',
             desc: 'Optimal, wenn du dein technisches Verständnis im 2nd-Level-Support oder Customer Operations einsetzen willst.'
           }
         ],
         portals: [
-          { label: 'Bundesagentur: QA / Softwaretester (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=QA%20Tester&arbeitszeit=ho' },
-          { label: 'Bundesagentur: Kundensupport (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&arbeitszeit=ho' },
+          { label: 'Bundesagentur: QA / Softwaretester (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=QA%20Tester&homeoffice=true' },
+          { label: 'Bundesagentur: Kundensupport (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&homeoffice=true' },
           { label: 'StepStone: Remote QA & Customer Support', url: 'https://www.stepstone.de/jobs/qa-support/in-home-office' },
-          { label: 'Indeed: 100 % Remote QA / Support Deutschland', url: 'https://de.indeed.com/jobs?q=QA+OR+Kundensupport&l=Remote' }
+          { label: 'Indeed: 100 % Remote QA / Support Deutschland', url: 'https://de.indeed.com/jobs?q=QA+OR+Kundensupport&l=Homeoffice' }
         ]
       }
     };
@@ -1114,7 +1164,6 @@ Kernkompetenzen:
       currentDirection = dirId;
       const data = directionData[dirId];
 
-      // Tab-Wechsler Styling aktualisieren
       [1, 2, 3].forEach(id => {
         const tab = document.getElementById(`tab-dir-${id}`);
         if (id === dirId) {
@@ -1129,12 +1178,11 @@ Kernkompetenzen:
       document.getElementById('job-keyword').value = '';
       document.getElementById('job-region-filter').value = data.defaultFilter;
 
-      // Weiterbildungen rendern
       const coursesContainer = document.getElementById('courses-list');
       coursesContainer.innerHTML = data.courses.map(c => {
         const isSaved = savedCourses.has(c.id);
         return `
-          <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/60 hover:bg-white transition space-y-2">
+          <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/60 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <h4 class="text-sm font-bold text-slate-900 leading-snug">${c.title}</h4>
               <button type="button" onclick="toggleSaveCourse('${c.id}')"
@@ -1143,19 +1191,18 @@ Kernkompetenzen:
               </button>
             </div>
             <p class="text-xs text-slate-600">${c.desc}</p>
-            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] pt-1">
-              <span class="text-slate-500">🏫 ${c.provider}</span>
-              <span class="font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200/70">${c.funding}</span>
+            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 pt-1">
+              <span>🏫 ${c.provider}</span>
+              <span class="font-semibold text-blue-700">${c.duration}</span>
             </div>
           </div>
         `;
       }).join('');
 
-      // 1-Klick-Live-Direktlinks rendern
       const portalsContainer = document.getElementById('live-portal-links');
       portalsContainer.innerHTML = data.portals.map(p =>
         `<a href="${p.url}" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 shadow-2xs transition">
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs transition">
           <span>${p.label}</span>
           <span>↗</span>
         </a>`
@@ -1195,13 +1242,13 @@ Kernkompetenzen:
         advice = `Mit Deutsch <strong>${de}</strong> empfiehlt sich für Ausbildung 2027 und Büro/Havelpark ein berufsbegleitender B2-Kurs. Für internationale Remote-QA-Stellen ist dein Englisch (<strong>${en}</strong>) schon ein starker Türöffner.`;
         recs.push('BAMF Berufssprachkurs Deutsch B2 (kostenfrei über Agentur für Arbeit)');
       } else {
-        advice = `Sehr gute Ausgangslage! Mit Deutsch <strong>${de}</strong> erfüllst du die Anforderungen für Ausbildung 2027 sowie Büro-/Service-Stellen bei Karls &amp; im Havelpark problemlos.`;
+        advice = `Sehr gute Ausgangslage! Mit Deutsch <strong>${de}</strong> erfüllst du die Anforderungen für Ausbildung 2027 sowie Büro-/Service-Stellen bei Karls & im Havelpark problemlos.`;
       }
 
       if (en === 'A2' || en === 'B1') {
         recs.push('Business & Technical English for QA & Customer Support (B1 → B2)');
       } else {
-        recs.push('English Communication for International Remote Teams (C1)');
+        recs.push('Optional: English Communication for International Remote Teams (C1)');
       }
 
       resultEl.innerHTML = advice;
@@ -1214,23 +1261,25 @@ Kernkompetenzen:
       ).join('');
     }
 
-    // ==================== LIVE-API ANBINDUNG (REMOTIVE + ARBEITNOW) ====================
-    async function fetchLiveJobs(manualRefresh) {
+    // ==================== ECHTE LIVE-JOB-APIS (REMOTIVE & ARBEITNOW) ====================
+    async function fetchLiveJobs(forceRefresh) {
       if (isFetchingJobs) return;
+      if (!forceRefresh && liveApiJobs.length > 0) {
+        renderFilteredLiveJobs();
+        return;
+      }
       isFetchingJobs = true;
       const statusEl = document.getElementById('live-feed-status');
       const container = document.getElementById('live-jobs-container');
 
-      statusEl.textContent = '⏳ Lade aktuelle Live-Stellen aus Remotive & Arbeitnow...';
+      statusEl.textContent = '⏳ Lade aktuelle Live-Stellen aus öffentlichen Job-APIs...';
       container.innerHTML = `
-        <div class="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl flex flex-col items-center gap-2">
-          <div class="spinner"></div>
-          <span>Verbinde mit Live-Jobbörsen (Remote QA/Support &amp; Deutschland)...</span>
+        <div class="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+          Verbinde mit Live-Jobbörsen (Remote &amp; Deutschland)...
         </div>`;
 
       const collected = [];
 
-      // 1. Remotive Public API (Spezialisiert auf QA & Customer Support)
       try {
         const [remQaRes, remSupRes] = await Promise.allSettled([
           fetch('https://remotive.com/api/remote-jobs?category=qa&limit=15'),
@@ -1270,20 +1319,18 @@ Kernkompetenzen:
         console.warn('Remotive fetch warning:', e);
       }
 
-      // 2. Arbeitnow Public Job Board API (Deutschland / Berlin / Brandenburg / Remote)
       try {
         const arbRes = await fetch('https://www.arbeitnow.com/api/job-board-api');
         if (arbRes.ok) {
           const arbData = await arbRes.json();
-          (arbData.data || []).slice(0, 45).forEach(j => {
+          (arbData.data || []).slice(0, 40).forEach(j => {
             const loc = j.location || 'Deutschland';
-            const isLocal = /berlin|brandenburg|spandau|falkensee|dallgow|elstal|potsdam/i.test(loc);
             collected.push({
               title: j.title,
               company: j.company_name,
               location: j.remote ? `${loc} (Remote möglich)` : loc,
               type: j.remote ? 'Remote / Hybrid' : 'Vor Ort',
-              category: j.remote ? 'remote' : (isLocal ? 'region' : 'region'),
+              category: j.remote ? 'remote' : 'region',
               url: j.url,
               source: 'Arbeitnow Live'
             });
@@ -1295,23 +1342,19 @@ Kernkompetenzen:
 
       liveApiJobs = collected;
       isFetchingJobs = false;
-      if (manualRefresh && collected.length > 0) {
-        showNotification(`${collected.length} aktuelle Live-Stellen erfolgreich synchronisiert!`);
-      }
       renderFilteredLiveJobs();
     }
 
     function calculateMatchScore(job) {
-      const cv = (cvContent || '').toLowerCase();
       const text = `${job.title} ${job.type} ${job.location}`.toLowerCase();
-      let score = 74;
-      if (/qa|quality|test|support|customer|kunden|büro|office|admin|ausbildung/i.test(text)) score += 14;
-      if (/remote|homeoffice|berlin|spandau|falkensee|dallgow|elstal|brandenburg/i.test(text)) score += 6;
-      if (/15|senior|jira|prozess/i.test(cv) && /qa|test|support|quality|prozess/i.test(text)) score += 4;
+      let score = 75;
+      if (/qa|quality|test|support|customer|kunden|büro|office|admin|ausbildung/i.test(text)) score += 16;
+      if (/remote|homeoffice|berlin|spandau|falkensee|dallgow|brandenburg/i.test(text)) score += 7;
       return Math.min(score, 98);
     }
 
     function renderFilteredLiveJobs() {
+      const dict = i18n[currentLang] || i18n.de;
       const keyword = document.getElementById('job-keyword').value.trim().toLowerCase();
       const regionFilter = document.getElementById('job-region-filter').value;
       const statusEl = document.getElementById('live-feed-status');
@@ -1328,26 +1371,24 @@ Kernkompetenzen:
           return /berlin|spandau|falkensee|dallgow|brandenburg|potsdam|ausbildung/i.test(hay);
         }
         if (regionFilter === 'karls') {
-          return /dallgow|elstal|falkensee|berlin|spandau|büro|office|service|support|operations/i.test(hay);
+          return /dallgow|elstal|falkensee|berlin|spandau|büro|service|support|operations/i.test(hay);
         }
         return true;
       });
 
-      // Bei Option 3 (Remote) bevorzugt QA & Support anzeigen
       if (currentDirection === 3 && !keyword) {
         const qaFirst = filtered.filter(j => /qa|quality|test|support|customer/i.test(j.title));
         if (qaFirst.length > 0) filtered = qaFirst;
       }
 
-      // Nach Match-Score sortieren
       filtered.sort((a, b) => calculateMatchScore(b) - calculateMatchScore(a));
       const shown = filtered.slice(0, 12);
 
       if (liveApiJobs.length === 0) {
-        statusEl.textContent = 'Live-API aktuell eingeschränkt – nutze oben die 1-Klick-Live-Portale für tagesaktuelle Treffer.';
+        statusEl.textContent = 'Live-API aktuell eingeschränkt – nutze oben die 1-Klick-Live-Portale.';
         container.innerHTML = `
           <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-            Für lokale Stellen in <strong>Falkensee, Dallgow-Döberitz, Karls Erlebnis-Dorf Elstal</strong> und <strong>Ausbildung 2027</strong> öffnen die blauen Buttons oben direkt die tagesaktuellen Original-Suchergebnisse der Bundesagentur für Arbeit, Karls, Ausbildung.de, StepStone &amp; Indeed.
+            Für lokale Stellen in <strong>Falkensee, Dallgow-Döberitz, Karls Elstal</strong> und <strong>Ausbildung 2027</strong> öffnen die blauen Buttons oben direkt die tagesaktuellen Original-Suchergebnisse der Bundesagentur für Arbeit, Karls, StepStone &amp; Indeed.
           </div>`;
         return;
       }
@@ -1357,19 +1398,18 @@ Kernkompetenzen:
       if (shown.length === 0) {
         container.innerHTML = `
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            Keine Treffer für diesen Suchbegriff im internationalen API-Feed. Nutze oben die <strong>1-Klick-Live-Portale</strong> für lokale Stellen in Falkensee, Dallgow, Karls &amp; Ausbildung 2027!
+            Keine Treffer für diesen Suchbegriff im internationalen API-Feed. Nutze oben die <strong>1-Klick-Live-Portale</strong> für tagesaktuelle Stellen in Falkensee, Dallgow, Karls &amp; Ausbildung 2027!
           </div>`;
         return;
       }
 
       container.innerHTML = shown.map(job => {
-        const dict = i18n[currentLang] || i18n.de;
         const match = calculateMatchScore(job);
         return `
           <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">${match}% ${dict.matchLabel}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">${match}% ${dict.matchLabel}</span>
                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${job.source}</span>
               </div>
               <h4 class="text-sm font-bold text-slate-900">${job.title}</h4>
