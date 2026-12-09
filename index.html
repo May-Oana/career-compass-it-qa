@@ -515,6 +515,8 @@
     let liveApiJobs = [];
     let isFetchingJobs = false;
     let cvContent = '';
+    let uploadedFileState = null;
+
     // ==================== MEHRSPRACHIGKEIT (DE / EN / RO) ====================
     const i18n = {
       de: {
@@ -524,12 +526,23 @@
         chooseLangLabel: 'Sprache wählen:',
         heroSubtitle: 'Gib deinen Namen und deinen aktuellen Lebenslauf ein. Wir analysieren deine IT/QA-Stärken und zeigen dir drei maßgeschneiderte Karrierewege auf.',
         nameLabel: 'Wie heißt du?',
+        namePlaceholder: 'z. B. Alex Weber',
         cvLabel: 'Dein Lebenslauf oder Skill-Profil',
         sampleBtn: 'Beispiel-Lebenslauf (15 Jahre QA) laden',
         uploadAction: '☁️ Datei hochladen',
         uploadHint: 'oder per Drag & Drop ablegen (TXT, PDF)',
         analyzeBtn: 'Lebenslauf analysieren & Richtungen entdecken',
         privacyNote: 'Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.',
+        filePdfReady: (pages) => `PDF erfolgreich eingelesen (${pages} ${pages === 1 ? 'Seite' : 'Seiten'}) – bereit zur Analyse`,
+        fileTxtReady: 'Textdatei erfolgreich eingelesen – bereit zur Analyse',
+        fileSampleName: 'Beispiel-Profil (15 Jahre QA-Erfahrung)',
+        fileSampleReady: 'Profil erfolgreich geladen – bereit zur Analyse',
+        notifPdfReading: 'PDF wird im Hintergrund ausgelesen...',
+        notifPdfReady: (name) => `PDF „${name}“ bereit zur Analyse!`,
+        notifTxtReady: (name) => `Datei „${name}“ bereit zur Analyse!`,
+        notifSampleReady: 'Beispiel-Lebenslauf (15 Jahre QA-Erfahrung) geladen!',
+        notifEnterName: 'Bitte gib deinen Namen ein.',
+        notifUploadFirst: 'Bitte lade zuerst deinen Lebenslauf hoch oder klicke auf „Beispiel-Lebenslauf laden“.',
         loadingTitle: 'Dein IT/QA-Profil wird analysiert...',
         loadingDesc: 'Wir verbinden deine 15 Jahre QA-Fundament mit Ausbildung 2027, lokalen Stellen (Büro/Havelpark/Karls) und Remote-QA-Jobs.',
         profileBadge: 'Dein Kompetenz-Fundament',
@@ -571,7 +584,9 @@
         enLevelLabel: 'Englisch-Niveau',
         jobsHeading: '2. Live-Stellensuche & Regionale Portale',
         jobsSub: 'Echte Live-Anbindung an offene Stellen-APIs (Remotive & Arbeitnow) + vorausgefüllte 1-Klick-Portale.',
-        refreshLiveBtn: 'Live-Feed aktualisieren'
+        refreshLiveBtn: 'Live-Feed aktualisieren',
+        viewJobBtn: 'Stelle ansehen ↗',
+        matchLabel: 'Profil-Match'
       },
       en: {
         step1Nav: 'Resume',
@@ -580,12 +595,23 @@
         chooseLangLabel: 'Select language:',
         heroSubtitle: 'Enter your name and current resume. We analyze your IT/QA strengths and show you three tailored career paths.',
         nameLabel: 'What is your name?',
+        namePlaceholder: 'e.g. Alex Weber',
         cvLabel: 'Your Resume or Skill Profile',
         sampleBtn: 'Load Sample Resume (15 Years QA)',
         uploadAction: '☁️ Upload file',
         uploadHint: 'or drag & drop here (TXT, PDF)',
         analyzeBtn: 'Analyze Resume & Discover Directions',
         privacyNote: 'Your data is processed locally in your browser and is not stored permanently.',
+        filePdfReady: (pages) => `PDF read successfully (${pages} ${pages === 1 ? 'page' : 'pages'}) – ready for analysis`,
+        fileTxtReady: 'Text file read successfully – ready for analysis',
+        fileSampleName: 'Sample Profile (15 Years QA Experience)',
+        fileSampleReady: 'Profile loaded successfully – ready for analysis',
+        notifPdfReading: 'Reading PDF in the background...',
+        notifPdfReady: (name) => `PDF "${name}" ready for analysis!`,
+        notifTxtReady: (name) => `File "${name}" ready for analysis!`,
+        notifSampleReady: 'Sample resume (15 years QA experience) loaded!',
+        notifEnterName: 'Please enter your name.',
+        notifUploadFirst: 'Please upload your resume first or click "Load Sample Resume".',
         loadingTitle: 'Analyzing your IT/QA profile...',
         loadingDesc: 'Connecting your 15-year QA foundation with 2027 apprenticeships, local jobs (Office/Havelpark/Karls), and remote QA roles.',
         profileBadge: 'Your Core Competency Foundation',
@@ -627,7 +653,9 @@
         enLevelLabel: 'English Level',
         jobsHeading: '2. Live Job Search & Regional Portals',
         jobsSub: 'Real-time connection to open job APIs (Remotive & Arbeitnow) + pre-filled 1-click portals.',
-        refreshLiveBtn: 'Refresh Live Feed'
+        refreshLiveBtn: 'Refresh Live Feed',
+        viewJobBtn: 'View Job ↗',
+        matchLabel: 'Profile Match'
       },
       ro: {
         step1Nav: 'CV-ul tău',
@@ -636,12 +664,23 @@
         chooseLangLabel: 'Alege limba:',
         heroSubtitle: 'Introdu numele și CV-ul tău actual. Analizăm punctele tale forte din IT/QA și îți arătăm trei direcții de carieră personalizate.',
         nameLabel: 'Cum te numești?',
+        namePlaceholder: 'de ex. Alex Weber',
         cvLabel: 'CV-ul tău sau profilul de competențe',
         sampleBtn: 'Încarcă exemplu CV (15 ani QA)',
         uploadAction: '☁️ Încarcă fișier',
         uploadHint: 'sau trage fișierul aici (TXT, PDF)',
         analyzeBtn: 'Analizează CV-ul & Descoperă Direcțiile',
         privacyNote: 'Datele tale sunt procesate local în browser și nu sunt stocate permanent.',
+        filePdfReady: (pages) => `PDF citit cu succes (${pages} ${pages === 1 ? 'pagină' : 'pagini'}) – pregătit pentru analiză`,
+        fileTxtReady: 'Fișier text citit cu succes – pregătit pentru analiză',
+        fileSampleName: 'Profil Exemplu (15 ani experiență QA)',
+        fileSampleReady: 'Profil încărcat cu succes – pregătit pentru analiză',
+        notifPdfReading: 'Se citește fișierul PDF în fundal...',
+        notifPdfReady: (name) => `PDF „${name}” pregătit pentru analiză!`,
+        notifTxtReady: (name) => `Fișierul „${name}” este pregătit pentru analiză!`,
+        notifSampleReady: 'Exemplul de CV (15 ani experiență QA) a fost încărcat!',
+        notifEnterName: 'Te rugăm să introduci numele tău.',
+        notifUploadFirst: 'Te rugăm să încarci mai întâi CV-ul sau să apeși pe „Încarcă exemplu CV”.',
         loadingTitle: 'Se analizează profilul tău IT/QA...',
         loadingDesc: 'Conectăm fundația ta de 15 ani în QA cu Ausbildung 2027, joburi locale (Birou/Havelpark/Karls) și roluri Remote QA.',
         profileBadge: 'Fundația ta de competențe',
@@ -683,9 +722,28 @@
         enLevelLabel: 'Nivel Engleză',
         jobsHeading: '2. Căutare Live Joburi & Portaluri Regionale',
         jobsSub: 'Conectare live la API-uri de joburi (Remotive & Arbeitnow) + portaluri directe precompletate.',
-        refreshLiveBtn: 'Actualizează Live-Feed'
+        refreshLiveBtn: 'Actualizează Live-Feed',
+        viewJobBtn: 'Vezi jobul ↗',
+        matchLabel: 'Potrivire profil'
       }
     };
+
+    function updateFileStatusUI() {
+      if (!uploadedFileState) return;
+      const dict = i18n[currentLang] || i18n.de;
+      const statusName = document.getElementById('file-status-name');
+      const statusMeta = document.getElementById('file-status-meta');
+      if (uploadedFileState.kind === 'pdf') {
+        statusName.textContent = uploadedFileState.fileName;
+        statusMeta.textContent = dict.filePdfReady(uploadedFileState.pages);
+      } else if (uploadedFileState.kind === 'txt') {
+        statusName.textContent = uploadedFileState.fileName;
+        statusMeta.textContent = dict.fileTxtReady;
+      } else if (uploadedFileState.kind === 'sample') {
+        statusName.textContent = dict.fileSampleName;
+        statusMeta.textContent = dict.fileSampleReady;
+      }
+    }
 
     function setLanguage(lang) {
       currentLang = lang;
@@ -708,8 +766,15 @@
       const dict = i18n[lang] || i18n.de;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
+        if (typeof dict[key] === 'string') el.textContent = dict[key];
       });
+
+      const nameInput = document.getElementById('user-name');
+      if (nameInput && dict.namePlaceholder) {
+        nameInput.placeholder = dict.namePlaceholder;
+      }
+
+      updateFileStatusUI();
 
       if (currentStep === 2) renderAnalysisScreen();
       if (currentStep === 3) openDirection(currentDirection);
@@ -733,8 +798,9 @@
 
     // ==================== NAVIGATION ====================
     function goToStep(step) {
+      const dict = i18n[currentLang] || i18n.de;
       if (step > 1 && !cvContent.trim()) {
-        showNotification('Bitte lade zuerst deinen Lebenslauf hoch oder nutze das Beispiel-Profil.');
+        showNotification(dict.notifUploadFirst);
         return;
       }
       currentStep = step;
@@ -780,14 +846,13 @@
     }
 
     async function processUploadedFile(file) {
+      const dict = i18n[currentLang] || i18n.de;
       const statusBox = document.getElementById('file-status-box');
       const statusBadge = document.getElementById('file-status-badge');
-      const statusName = document.getElementById('file-status-name');
-      const statusMeta = document.getElementById('file-status-meta');
 
       try {
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          showNotification('PDF wird im Hintergrund ausgelesen...');
+          showNotification(dict.notifPdfReading);
           const buffer = await file.arrayBuffer();
           const { text, numPages } = await extractTextFromPDF(buffer);
 
@@ -797,11 +862,11 @@
           }
 
           cvContent = text;
+          uploadedFileState = { kind: 'pdf', fileName: file.name, pages: numPages };
           statusBadge.textContent = 'PDF';
-          statusName.textContent = file.name;
-          statusMeta.textContent = `PDF erfolgreich eingelesen (${numPages} ${numPages === 1 ? 'Seite' : 'Seiten'}) – bereit zur Analyse`;
+          updateFileStatusUI();
           statusBox.classList.remove('hidden');
-          showNotification(`PDF „${file.name}“ bereit zur Analyse!`);
+          showNotification(dict.notifPdfReady(file.name));
         } else {
           const text = await file.text();
           // Schutz vor binärem PDF-Code in falsch benannten Dateien
@@ -810,11 +875,11 @@
             return;
           }
           cvContent = text.trim();
+          uploadedFileState = { kind: 'txt', fileName: file.name };
           statusBadge.textContent = 'TXT';
-          statusName.textContent = file.name;
-          statusMeta.textContent = 'Textdatei erfolgreich eingelesen – bereit zur Analyse';
+          updateFileStatusUI();
           statusBox.classList.remove('hidden');
-          showNotification(`Datei „${file.name}“ bereit zur Analyse!`);
+          showNotification(dict.notifTxtReady(file.name));
         }
       } catch (err) {
         console.error(err);
@@ -826,6 +891,7 @@
       document.getElementById('cv-file').value = '';
       document.getElementById('file-status-box').classList.add('hidden');
       cvContent = '';
+      uploadedFileState = null;
     }
 
     // Drag & Drop für Datei-Upload
@@ -846,6 +912,7 @@
     });
 
     function loadSampleCV() {
+      const dict = i18n[currentLang] || i18n.de;
       if (!document.getElementById('user-name').value.trim()) {
         document.getElementById('user-name').value = 'Oana Alina May';
       }
@@ -861,25 +928,26 @@ Kernkompetenzen:
 - Sprachen: Deutsch, Englisch, Rumänisch`;
 
       const statusBox = document.getElementById('file-status-box');
+      uploadedFileState = { kind: 'sample' };
       document.getElementById('file-status-badge').textContent = 'QA';
-      document.getElementById('file-status-name').textContent = 'Beispiel-Profil (15 Jahre QA-Erfahrung)';
-      document.getElementById('file-status-meta').textContent = 'Profil erfolgreich geladen – bereit zur Analyse';
+      updateFileStatusUI();
       statusBox.classList.remove('hidden');
-      showNotification('Beispiel-Lebenslauf (15 Jahre QA-Erfahrung) geladen!');
+      showNotification(dict.notifSampleReady);
     }
 
     // ==================== SCREEN 2: ANALYSE & SKILL-ERKENNUNG ====================
     function startAnalysis() {
+      const dict = i18n[currentLang] || i18n.de;
       const name = document.getElementById('user-name').value.trim();
       const cv = cvContent.trim();
 
       if (!name) {
-        showNotification('Bitte gib deinen Namen ein.');
+        showNotification(dict.notifEnterName);
         document.getElementById('user-name').focus();
         return;
       }
       if (!cv) {
-        showNotification('Bitte lade zuerst deinen Lebenslauf hoch oder klicke auf „Beispiel-Lebenslauf laden“.');
+        showNotification(dict.notifUploadFirst);
         return;
       }
 
@@ -1295,12 +1363,13 @@ Kernkompetenzen:
       }
 
       container.innerHTML = shown.map(job => {
+        const dict = i18n[currentLang] || i18n.de;
         const match = calculateMatchScore(job);
         return `
           <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">${match}% Profil-Match</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">${match}% ${dict.matchLabel}</span>
                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${job.source}</span>
               </div>
               <h4 class="text-sm font-bold text-slate-900">${job.title}</h4>
@@ -1308,7 +1377,7 @@ Kernkompetenzen:
             </div>
             <a href="${job.url}" target="_blank" rel="noopener noreferrer"
               class="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
-              Stelle ansehen ↗
+              ${dict.viewJobBtn}
             </a>
           </div>
         `;
