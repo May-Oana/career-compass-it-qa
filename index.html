@@ -159,14 +159,14 @@
             </button>
           </div>
 
-          <!-- Dropzone für TXT und PDF -->
+          <!-- Dropzone für TXT, CSV und PDF -->
           <div id="drop-zone"
             onclick="document.getElementById('cv-file').click()"
             class="border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-xl p-5 text-center cursor-pointer transition">
             <input id="cv-file" type="file" accept=".txt,.pdf,.md,.csv" class="hidden" onchange="handleFileSelect(event)" />
             <div class="flex items-center justify-center gap-2 text-sm text-slate-600">
               <span class="text-blue-600 font-semibold" data-i18n="uploadAction">☁️ Datei hochladen</span>
-              <span data-i18n="uploadHint">oder per Drag &amp; Drop ablegen (TXT, PDF)</span>
+              <span data-i18n="uploadHint">oder per Drag &amp; Drop ablegen (TXT, PDF, CSV)</span>
             </div>
           </div>
 
@@ -244,7 +244,7 @@
       <div>
         <h3 class="text-xl font-bold text-slate-900" data-i18n="directionsHeading">Drei empfohlene Richtungen für deine Zukunft</h3>
         <p class="text-sm text-slate-500 mt-1" data-i18n="directionsSubheading">
-          Wähle einen Weg aus, um passende Weiterbildungen, Sprachkurse und echte Live-Stellenangebote zu öffnen.
+          Wähle einen Weg aus, um passende Weiterbildungen, Sprachkurse und vorausgefüllte Stellenportale zu öffnen.
         </p>
       </div>
 
@@ -286,7 +286,7 @@
 
           <button type="button" onclick="openDirection(1)"
             class="mt-6 w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
-            <span data-i18n="opt1Btn">Ausbildung 2027 &amp; Live-Plätze öffnen</span> →
+            <span data-i18n="opt1Btn">Ausbildung 2027 &amp; Portale öffnen</span> →
           </button>
         </article>
 
@@ -366,13 +366,13 @@
 
           <button type="button" onclick="openDirection(3)"
             class="mt-6 w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
-            <span data-i18n="opt3Btn">Live Remote-Jobs &amp; Kurse öffnen</span> →
+            <span data-i18n="opt3Btn">Remote-Portale &amp; Kurse öffnen</span> →
           </button>
         </article>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 3: DETAIL-ANSICHT (WEITERBILDUNG, SPRACHE & LIVE-JOBS) ==================== -->
+    <!-- ==================== SCREEN 3: DETAIL-ANSICHT (WEITERBILDUNG, SPRACHE & VORFILTER-PORTALE) ==================== -->
     <section id="screen-3" class="hidden space-y-6">
       <!-- Top Bar mit Richtungs-Tabs -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
@@ -400,7 +400,7 @@
         </div>
       </div>
 
-      <!-- Zwei-Spalten-Arbeitsbereich: Links Weiterbildung & Sprache | Rechts Live-Stellensuche -->
+      <!-- Zwei-Spalten-Arbeitsbereich: Links Weiterbildung & Sprache | Rechts Vorfilter-Stellenportale -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- LINKE SPALTE (5 Spalten): Weiterbildung & Sprach-Evaluation -->
@@ -451,7 +451,7 @@
           </div>
         </div>
 
-        <!-- RECHTE SPALTE (7 Spalten): Echte Live-Stellensuche -->
+        <!-- RECHTE SPALTE (7 Spalten): Vorausgefüllte Stellenportale -->
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
             <div>
@@ -500,7 +500,62 @@
     const i18n = {
       de: {
         step1Nav: 'Lebenslauf',
-// ... existing code ... -->
+        step2Nav: 'Richtungen',
+        step3Nav: 'Weiterbildung & Live-Jobs',
+        chooseLangLabel: 'Sprache wählen:',
+        heroSubtitle: 'Gib deinen Namen und deinen aktuellen Lebenslauf ein. Wir analysieren deine IT/QA-Stärken und zeigen dir drei maßgeschneiderte Karrierewege auf.',
+        firstNameLabel: 'Vorname',
+        lastNameLabel: 'Familienname',
+        firstNamePlaceholder: 'z. B. Oana Alina',
+        lastNamePlaceholder: 'z. B. May',
+        cvLabel: 'Dein Lebenslauf oder Skill-Profil',
+        sampleBtn: 'Beispiel-Lebenslauf (15 Jahre QA) laden',
+        uploadAction: '☁️ Datei hochladen',
+        uploadHint: 'oder per Drag & Drop ablegen (TXT, PDF, CSV)',
+        fileReadySingle: 'PDF erfolgreich eingelesen (1 Seite) – bereit zur Analyse',
+        fileReadyPlural: 'PDF erfolgreich eingelesen ({n} Seiten) – bereit zur Analyse',
+        fileReadyText: 'Datei erfolgreich eingelesen – bereit zur Analyse',
+        sampleFileName: 'Beispiel-Profil_15_Jahre_QA.txt',
+        sampleFileMeta: '15 Jahre QA- & Test-Erfahrung geladen – bereit zur Analyse',
+        analyzeBtn: 'Lebenslauf analysieren & Richtungen entdecken',
+        privacyNote: 'Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.',
+        loadingTitle: 'Dein IT/QA-Profil wird analysiert...',
+        loadingDesc: 'Wir verbinden deine 15 Jahre QA-Fundament mit Ausbildung 2027, lokalen Stellen (Büro/Havelpark/Karls) und Remote-QA-Jobs.',
+        profileBadge: 'Dein Kompetenz-Fundament',
+        qaBadge: '15 Jahre QA-Erfahrung als Superkraft',
+        editCvBtn: 'Lebenslauf anpassen',
+        skillsLabel: 'Erkannte Kernkompetenzen aus deinem Profil:',
+        directionsHeading: 'Drei empfohlene Richtungen für deine Zukunft',
+        directionsSubheading: 'Wähle einen Weg aus, um passende Weiterbildungen, Sprachkurse und vorausgefüllte Stellenportale zu öffnen.',
+        opt1Tag: 'Option 1 • Neustart 2027',
+        opt1Title: 'Ausbildung 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Passend zu deinem Profil & mit deinem QA-Fundament',
+        opt1Desc: 'Starte 2027 eine fundierte Ausbildung direkt in deiner Region. Mit deiner Berufserfahrung punktest du bei Betrieben durch Zuverlässigkeit, Struktur und schnelles Verständnis.',
+        opt1RolesLabel: 'PASSENDE AUSBILDUNGSBERUFE 2027:',
+        opt1RiskBadge: 'Geringes Risiko',
+        opt1RiskDesc: 'IHK-Abschluss sichert langfristige Perspektive; Bewerbungsstart für 2027 läuft bereits ab Sommer/Herbst 2026.',
+        opt1Btn: 'Ausbildung 2027 & Portale öffnen',
+        opt2Tag: 'Option 2 • Direkt vor Ort',
+        opt2Title: 'Jobs in der Nähe (Büro / Havelpark / Karls)',
+        opt2Sub: 'Kurze Arbeitswege in Dallgow-Döberitz, Elstal & Umgebung',
+        opt2Desc: 'Nutze dein Organisationstalent, deine Genauigkeit und deinen ruhigen Überblick in lokalen Büro-, Verwaltungs- oder Service-Rollen ohne langes Pendeln nach Berlin-Mitte.',
+        opt2RolesLabel: 'LOKALE EINSATZBEREICHE:',
+        opt2RiskBadge: 'Sehr hohe Stabilität',
+        opt2RiskDesc: 'Starke regionale Arbeitgeber direkt vor der Haustür, minimaler Fahrtweg (10–20 Min.) und hohe Lebensqualität.',
+        opt2Btn: 'Lokale Jobs (Havelpark / Karls) öffnen',
+        opt3Tag: 'Option 3 • 100 % Homeoffice',
+        opt3Title: 'Remote-Stellen für QA / Kundensupport',
+        opt3Sub: 'Deine 15 Jahre QA-Wissen direkt von zu Hause nutzen',
+        opt3Desc: 'Verbinde deine tiefe Erfahrung im Fehlermanagement und Testen mit moderner Kundenbetreuung – komplett ortsunabhängig im Homeoffice.',
+        opt3RolesLabel: 'PASSENDE REMOTE-ROLLEN:',
+        opt3RiskBadge: 'Mittlerer Wettbewerb',
+        opt3RiskDesc: 'Viele Bewerber auf Remote-Stellen – deine 15 Jahre QA heben dich aber deutlich von Quereinsteigern ab.',
+        opt3Btn: 'Remote-Portale & Kurse öffnen',
+        riskTitle: '🛡️ Zukunfts- & Risiko-Check',
+        backToDirections: 'Alle 3 Richtungen',
+        trainingHeading: '1. Weiterbildungsmöglichkeiten',
+        trainingSub: 'Passende Kurse, Zertifikate und Vorbereitungsschritte (inkl. Förderhinweisen wie Bildungsgutschein / AZAV).',
+        langEvalHeading: 'Sprach-Evaluation & Sprachkurse',
         deLevelLabel: 'Deutsch-Niveau',
         enLevelLabel: 'Englisch-Niveau',
         jobsHeading: '2. Regionale & Remote Stellenportale (Vorfilter)',
@@ -510,7 +565,62 @@
       },
       en: {
         step1Nav: 'Resume',
-// ... existing code ... -->
+        step2Nav: 'Directions',
+        step3Nav: 'Training & Live Jobs',
+        chooseLangLabel: 'Select language:',
+        heroSubtitle: 'Enter your name and current resume. We analyze your IT/QA strengths and show you three tailored career paths.',
+        firstNameLabel: 'First name',
+        lastNameLabel: 'Last name',
+        firstNamePlaceholder: 'e.g. Oana Alina',
+        lastNamePlaceholder: 'e.g. May',
+        cvLabel: 'Your Resume or Skill Profile',
+        sampleBtn: 'Load Sample Resume (15 Years QA)',
+        uploadAction: '☁️ Upload file',
+        uploadHint: 'or drag & drop here (TXT, PDF, CSV)',
+        fileReadySingle: 'PDF successfully parsed (1 page) – ready for analysis',
+        fileReadyPlural: 'PDF successfully parsed ({n} pages) – ready for analysis',
+        fileReadyText: 'File successfully loaded – ready for analysis',
+        sampleFileName: 'Sample_Profile_15_Years_QA.txt',
+        sampleFileMeta: '15 years of QA & testing experience loaded – ready for analysis',
+        analyzeBtn: 'Analyze Resume & Discover Directions',
+        privacyNote: 'Your data is processed locally in your browser and is not stored permanently.',
+        loadingTitle: 'Analyzing your IT/QA profile...',
+        loadingDesc: 'Connecting your 15-year QA foundation with 2027 apprenticeships, local jobs (Office/Havelpark/Karls), and remote QA roles.',
+        profileBadge: 'Your Core Competency Foundation',
+        qaBadge: '15 Years of QA Experience as a Superpower',
+        editCvBtn: 'Edit Resume',
+        skillsLabel: 'Detected core competencies from your profile:',
+        directionsHeading: 'Three Recommended Paths for Your Future',
+        directionsSubheading: 'Select a direction to view matching courses, language training, and pre-filtered job portals.',
+        opt1Tag: 'Option 1 • 2027 Start',
+        opt1Title: 'Apprenticeship 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Tailored to your profile & built on your QA foundation',
+        opt1Desc: 'Start a solid apprenticeship in 2027 right in your region. Your work experience gives you a major edge in reliability, structure, and process thinking.',
+        opt1RolesLabel: 'MATCHING 2027 APPRENTICESHIPS:',
+        opt1RiskBadge: 'Low Risk',
+        opt1RiskDesc: 'IHK certification ensures long-term stability; applications for 2027 start as early as summer/autumn 2026.',
+        opt1Btn: 'Open 2027 Apprenticeships & Portals',
+        opt2Tag: 'Option 2 • Local Nearby',
+        opt2Title: 'Jobs Nearby (Office / Havelpark / Karls)',
+        opt2Sub: 'Short commutes in Dallgow-Döberitz, Elstal & surroundings',
+        opt2Desc: 'Apply your organizational talent, attention to detail, and calm overview in local office, administration, or customer roles close to home.',
+        opt2RolesLabel: 'LOCAL WORK AREAS:',
+        opt2RiskBadge: 'Very High Stability',
+        opt2RiskDesc: 'Strong regional employers right on your doorstep, minimal commute (10–20 min), and great work-life balance.',
+        opt2Btn: 'Open Local Jobs (Havelpark / Karls)',
+        opt3Tag: 'Option 3 • 100% Remote',
+        opt3Title: 'Remote Jobs for QA / Customer Support',
+        opt3Sub: 'Leverage your 15 years of QA expertise from home',
+        opt3Desc: 'Combine your deep background in bug tracking and testing with modern customer support – fully remote from your home office.',
+        opt3RolesLabel: 'MATCHING REMOTE ROLES:',
+        opt3RiskBadge: 'Medium Competition',
+        opt3RiskDesc: 'Many applicants for remote roles – your 15 years of QA clearly set you apart from career changers.',
+        opt3Btn: 'Open Remote Portals & Courses',
+        riskTitle: '🛡️ Future & Risk Check',
+        backToDirections: 'All 3 Directions',
+        trainingHeading: '1. Training & Preparation',
+        trainingSub: 'Relevant courses, certifications, and preparation steps (including funding options like Bildungsgutschein).',
+        langEvalHeading: 'Language Evaluation & Courses',
         deLevelLabel: 'German Level',
         enLevelLabel: 'English Level',
         jobsHeading: '2. Regional & Remote Job Portals (Pre-filtered)',
@@ -520,7 +630,62 @@
       },
       ro: {
         step1Nav: 'CV-ul tău',
-// ... existing code ... -->
+        step2Nav: 'Direcții',
+        step3Nav: 'Cursuri & Joburi Live',
+        chooseLangLabel: 'Alege limba:',
+        heroSubtitle: 'Introdu numele și CV-ul tău actual. Analizăm punctele tale forte din IT/QA și îți arătăm trei direcții de carieră personalizate.',
+        firstNameLabel: 'Prenume',
+        lastNameLabel: 'Nume de familie',
+        firstNamePlaceholder: 'de ex. Oana Alina',
+        lastNamePlaceholder: 'de ex. May',
+        cvLabel: 'CV-ul tău sau profilul de competențe',
+        sampleBtn: 'Încarcă exemplu CV (15 ani QA)',
+        uploadAction: '☁️ Încarcă fișier',
+        uploadHint: 'sau trage fișierul aici (TXT, PDF, CSV)',
+        fileReadySingle: 'PDF citit cu succes (1 pagină) – gata pentru analiză',
+        fileReadyPlural: 'PDF citit cu succes ({n} pagini) – gata pentru analiză',
+        fileReadyText: 'Fișier încărcat cu succes – gata pentru analiză',
+        sampleFileName: 'Profil_Exemplu_15_Ani_QA.txt',
+        sampleFileMeta: '15 ani experiență QA și testare încărcată – gata pentru analiză',
+        analyzeBtn: 'Analizează CV-ul & Descoperă Direcțiile',
+        privacyNote: 'Datele tale sunt procesate local în browser și nu sunt stocate permanent.',
+        loadingTitle: 'Profilul tău IT/QA este în curs de analiză...',
+        loadingDesc: 'Conectăm fundația ta de 15 ani în QA cu locuri de Ausbildung 2027, joburi locale (Birou/Havelpark/Karls) și joburi remote.',
+        profileBadge: 'Fundația ta de competențe',
+        qaBadge: '15 ani de experiență QA ca superputere',
+        editCvBtn: 'Modifică CV-ul',
+        skillsLabel: 'Competențe cheie identificate din profilul tău:',
+        directionsHeading: 'Trei direcții recomandate pentru viitorul tău',
+        directionsSubheading: 'Alege o direcție pentru a vedea cursuri relevante, evaluare lingvistică și portaluri de joburi pre-filtrate.',
+        opt1Tag: 'Opțiunea 1 • Start 2027',
+        opt1Title: 'Ausbildung 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Potrivit profilului tău & bazat pe experiența QA',
+        opt1Desc: 'Începe în 2027 o formare profesională chiar în regiunea ta. Experiența ta îți oferă un avantaj clar prin seriozitate, structură și gândire analitică.',
+        opt1RolesLabel: 'DOMENII POTRIVITE AUSBILDUNG 2027:',
+        opt1RiskBadge: 'Risc scăzut',
+        opt1RiskDesc: 'Certificarea IHK asigură stabilitate pe termen lung; înscrierile pentru 2027 încep din vara/toamna lui 2026.',
+        opt1Btn: 'Deschide Ausbildung 2027 & Portaluri',
+        opt2Tag: 'Opțiunea 2 • Aproape de casă',
+        opt2Title: 'Joburi în apropiere (Birou / Havelpark / Karls)',
+        opt2Sub: 'Drum scurt în Dallgow-Döberitz, Elstal & împrejurimi',
+        opt2Desc: 'Folosește-ți talentul organizatoric, atenția la detalii și calmul în roluri locale de birou, administrație sau servicii clienți.',
+        opt2RolesLabel: 'DOMENII LOCALE DE ACTIVITATE:',
+        opt2RiskBadge: 'Stabilitate foarte mare',
+        opt2RiskDesc: 'Angajatori regionali puternici aproape de casă, navetă minimă (10–20 min.) și echilibru bun.',
+        opt2Btn: 'Deschide Joburi Locale (Havelpark / Karls)',
+        opt3Tag: 'Opțiunea 3 • 100% Remote',
+        opt3Title: 'Joburi Remote pentru QA / Suport Clienți',
+        opt3Sub: 'Valorifică cei 15 ani de experiență QA de acasă',
+        opt3Desc: 'Combină experiența ta solidă în testare și gestionarea erorilor cu suportul tehnic pentru clienți – 100% remote.',
+        opt3RolesLabel: 'ROLURI REMOTE POTRIVITE:',
+        opt3RiskBadge: 'Competiție medie',
+        opt3RiskDesc: 'Mulți candidați pe poziții remote – dar cei 15 ani de QA te diferențiază clar.',
+        opt3Btn: 'Deschide Portaluri Remote & Cursuri',
+        riskTitle: '🛡️ Evaluare Viitor & Riscuri',
+        backToDirections: 'Toate cele 3 direcții',
+        trainingHeading: '1. Oportunități de Formare & Cursuri',
+        trainingSub: 'Cursuri relevante, certificări și pași de pregătire (inclusiv finanțare prin Bildungsgutschein / AZAV).',
+        langEvalHeading: 'Evaluare Lingvistică & Cursuri',
         deLevelLabel: 'Nivel Germană',
         enLevelLabel: 'Nivel Engleză',
         jobsHeading: '2. Portaluri Regionale & Remote (Pre-filtrate)',
@@ -531,14 +696,546 @@
     };
 
     function updateFileStatusUI() {
-// ... existing code ... -->
+      if (!uploadedFileState) return;
+      const dict = i18n[currentLang] || i18n.de;
+      const statusName = document.getElementById('file-status-name');
+      const statusMeta = document.getElementById('file-status-meta');
+      const statusBadge = document.getElementById('file-status-badge');
+
+      if (uploadedFileState.type === 'sample') {
+        statusName.textContent = dict.sampleFileName;
+        statusMeta.textContent = dict.sampleFileMeta;
+        statusBadge.textContent = 'QA';
+      } else if (uploadedFileState.type === 'pdf') {
+        statusName.textContent = uploadedFileState.fileName;
+        statusMeta.textContent = uploadedFileState.numPages === 1
+          ? dict.fileReadySingle
+          : dict.fileReadyPlural.replace('{n}', uploadedFileState.numPages);
+        statusBadge.textContent = 'PDF';
+      } else if (uploadedFileState.type === 'csv') {
+        statusName.textContent = uploadedFileState.fileName;
+        statusMeta.textContent = dict.fileReadyText;
+        statusBadge.textContent = 'CSV';
+      } else {
+        statusName.textContent = uploadedFileState.fileName;
+        statusMeta.textContent = dict.fileReadyText;
+        statusBadge.textContent = 'TXT';
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      ['de', 'en', 'ro'].forEach(l => {
+        const headerBtn = document.getElementById(`lang-${l}`);
+        const s1Btn = document.getElementById(`s1-lang-${l}`);
+        if (headerBtn) {
+          headerBtn.className = l === lang
+            ? 'px-2.5 py-1 rounded-lg bg-white text-blue-600 shadow-sm font-bold'
+            : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold';
+        }
+        if (s1Btn) {
+          s1Btn.className = l === lang
+            ? 'px-2.5 py-0.5 rounded-full font-bold bg-blue-600 text-white'
+            : 'px-2.5 py-0.5 rounded-full font-medium text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      const dict = i18n[lang] || i18n.de;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const firstNameInput = document.getElementById('user-firstname');
+      const lastNameInput = document.getElementById('user-lastname');
+      if (firstNameInput && dict.firstNamePlaceholder) {
+        firstNameInput.placeholder = dict.firstNamePlaceholder;
+      }
+      if (lastNameInput && dict.lastNamePlaceholder) {
+        lastNameInput.placeholder = dict.lastNamePlaceholder;
+      }
+
+      updateFileStatusUI();
+
+      if (currentStep === 2) renderAnalysisScreen();
+      if (currentStep === 3) openDirection(currentDirection);
+    }
+
+    // ==================== NOTIFICATIONS ====================
+    function showNotification(msg) {
+      const banner = document.getElementById('notification-banner');
+      const text = document.getElementById('notification-text');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._notifTimer);
+      window._notifTimer = setTimeout(hideNotification, 4500);
+    }
+
+    function hideNotification() {
+      const banner = document.getElementById('notification-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // ==================== STEP NAVIGATION ====================
+    function goToStep(step) {
+      if (step > 1 && !cvContent.trim()) {
+        const msg = currentLang === 'en' ? 'Please upload your resume or load the sample first.' :
+                    currentLang === 'ro' ? 'Te rugăm să încarci mai întâi CV-ul sau exemplul.' :
+                    'Bitte lade zuerst deinen Lebenslauf hoch oder nutze das Beispiel-Profil.';
+        showNotification(msg);
+        return;
+      }
+      currentStep = step;
+      document.getElementById('screen-loading').classList.add('hidden');
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== step);
+        const nav = document.getElementById(`nav-step-${s}`);
+        const badge = document.getElementById(`badge-step-${s}`);
+        if (s === step) {
+          nav.className = 'flex items-center gap-1.5 font-semibold text-blue-700 px-2 py-1 rounded-lg';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center';
+        } else if (s < step) {
+          nav.className = 'flex items-center gap-1.5 font-medium text-teal-700 px-2 py-1 rounded-lg';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center';
+        } else {
+          nav.className = 'flex items-center gap-1.5 font-medium text-slate-400 px-2 py-1 rounded-lg';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ECHTER PDF / TXT / CSV PARSER (OHNE ROHCODE) ====================
+    async function extractTextFromPDF(arrayBuffer) {
+      if (!window.pdfjsLib) {
+        throw new Error('PDF-Bibliothek konnte nicht geladen werden.');
+      }
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageStrings = textContent.items.map(item => item.str);
+        fullText += pageStrings.join(' ') + '\n\n';
+      }
+      return { text: fullText.trim(), numPages: pdf.numPages };
+    }
+
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await processUploadedFile(file);
+    }
+
+    // Erkennt Vor- und Familienname sauber aus Dateiname oder Lebenslauf-Inhalt
+    function extractCandidateParts(text, fileName) {
+      const blockedWords = new Set([
+        'lebenslauf', 'cv', 'resume', 'curriculum', 'vitae', 'profil', 'profile',
+        'senior', 'junior', 'qa', 'test', 'testing', 'automation', 'engineer',
+        'specialist', 'manager', 'developer', 'informatiker', 'informatikerin',
+        'diplom', 'adresse', 'address', 'telefon', 'phone', 'email', 'mail',
+        'linkedin', 'familienstand', 'verheiratet', 'kind', 'dallgow', 'döberitz',
+        'falkensee', 'spandau', 'berlin', 'elstal', 'straße', 'strasse',
+        'universität', 'university', 'universitatea', 'oradea', 'hochschule',
+        'studium', 'ausbildung', 'berufserfahrung', 'kenntnisse', 'sprachen', 'skills'
+      ]);
+
+      function splitFullName(fullName) {
+        const parts = fullName.trim().split(/\s+/).filter(Boolean);
+        if (parts.length < 2) return null;
+        return {
+          firstName: parts.slice(0, -1).join(' '),
+          lastName: parts[parts.length - 1]
+        };
+      }
+
+      // 1. Zuerst aus sauberem Dateinamen prüfen (z. B. "Lebenslauf Oana Alina May.pdf" -> "Oana Alina" + "May")
+      if (fileName) {
+        const baseName = fileName.replace(/\.[^/.]+$/, '');
+        const cleanedFileName = baseName
+          .replace(/lebenslauf|curriculum|vitae|resume|profil|profile|qa|cv|202\d/gi, ' ')
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const fileWords = cleanedFileName.split(' ').filter(w =>
+          /^[A-ZÄÖÜÂÎȘȚ][a-zäöüßâîșț-]+$/.test(w) && !blockedWords.has(w.toLowerCase())
+        );
+        if (fileWords.length >= 2 && fileWords.length <= 4) {
+          const split = splitFullName(fileWords.join(' '));
+          if (split) return split;
+        }
+      }
+
+      // 2. CSV-Spalten prüfen (z. B. "Vorname;Nachname" oder "Name;...")
+      if (fileName && fileName.toLowerCase().endsWith('.csv')) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length >= 2) {
+          const headers = lines[0].split(/[;,|\t]/).map(h => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+          const values = lines[1].split(/[;,|\t]/).map(v => v.replace(/^["']|["']$/g, '').trim());
+          const fnIdx = headers.findIndex(h => ['vorname', 'first name', 'firstname', 'prenume'].includes(h));
+          const lnIdx = headers.findIndex(h => ['nachname', 'familienname', 'last name', 'lastname', 'nume'].includes(h));
+          if (fnIdx !== -1 && lnIdx !== -1 && values[fnIdx] && values[lnIdx]) {
+            return { firstName: values[fnIdx], lastName: values[lnIdx] };
+          }
+          const nameIdx = headers.findIndex(h => ['name', 'full name', 'fullname', 'kandidat', 'bewerber', 'mitarbeiter'].includes(h));
+          if (nameIdx !== -1 && values[nameIdx]) {
+            const split = splitFullName(values[nameIdx]);
+            if (split) return split;
+          }
+        }
+      }
+
+      // 3. Aus den ersten 250 Zeichen des Lebenslaufs (Kopfzeile vor Ausbildung/Universität)
+      const headChunk = text.slice(0, 250).replace(/\s+/g, ' ').trim();
+      const headWords = headChunk.split(' ').map(w => w.replace(/[,:|;()]/g, '')).filter(Boolean);
+      let candidateWords = [];
+      for (const word of headWords) {
+        if (/^[A-ZÄÖÜÂÎȘȚ][a-zäöüßâîșț-]{1,}$/.test(word) && !blockedWords.has(word.toLowerCase())) {
+          candidateWords.push(word);
+          if (candidateWords.length === 3) break;
+        } else if (candidateWords.length >= 2) {
+          break;
+        } else {
+          candidateWords = [];
+        }
+      }
+      if (candidateWords.length >= 2) {
+        const split = splitFullName(candidateWords.join(' '));
+        if (split) return split;
+      }
+
+      return null;
+    }
+
+    function autoFillUserName(text, fileName) {
+      const firstNameInput = document.getElementById('user-firstname');
+      const lastNameInput = document.getElementById('user-lastname');
+      if (!firstNameInput || !lastNameInput) return;
+
+      const detected = extractCandidateParts(text, fileName);
+      if (detected) {
+        firstNameInput.value = detected.firstName;
+        lastNameInput.value = detected.lastName;
+      }
+    }
+
+    async function processUploadedFile(file) {
+      const statusBox = document.getElementById('file-status-box');
+
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          const loadingMsg = currentLang === 'en' ? 'Reading PDF file...' :
+                             currentLang === 'ro' ? 'Se citește fișierul PDF...' :
+                             'PDF wird sauber im Hintergrund ausgelesen...';
+          showNotification(loadingMsg);
+
+          const buffer = await file.arrayBuffer();
+          const { text, numPages } = await extractTextFromPDF(buffer);
+
+          if (!text || text.length < 15) {
+            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte nutze eine durchsuchbare PDF- oder TXT-Datei.');
+            return;
+          }
+
+          cvContent = text;
+          autoFillUserName(text, file.name);
+          uploadedFileState = { type: 'pdf', fileName: file.name, numPages };
+          updateFileStatusUI();
+          statusBox.classList.remove('hidden');
+
+          const doneMsg = currentLang === 'en' ? `PDF "${file.name}" loaded!` :
+                          currentLang === 'ro' ? `PDF „${file.name}” a fost încărcat!` :
+                          `PDF „${file.name}“ erfolgreich eingelesen!`;
+          showNotification(doneMsg);
+        } else {
+          const text = await file.text();
+          if (text.startsWith('%PDF-')) {
+            showNotification('Bitte lade die PDF-Datei direkt hoch, damit sie sauber entpackt werden kann.');
+            return;
+          }
+          cvContent = text.trim();
+          autoFillUserName(cvContent, file.name);
+          const isCsv = file.name.toLowerCase().endsWith('.csv');
+          uploadedFileState = { type: isCsv ? 'csv' : 'txt', fileName: file.name, numPages: 1 };
+          updateFileStatusUI();
+          statusBox.classList.remove('hidden');
+
+          const doneMsg = currentLang === 'en' ? `File "${file.name}" loaded!` :
+                          currentLang === 'ro' ? `Fișierul „${file.name}” a fost încărcat!` :
+                          `Datei „${file.name}“ geladen!`;
+          showNotification(doneMsg);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotification('Fehler beim Lesen der Datei. Bitte prüfe das Dateiformat (PDF, TXT oder CSV).');
+      }
+    }
+
+    function clearUploadedFile() {
+      document.getElementById('cv-file').value = '';
+      document.getElementById('file-status-box').classList.add('hidden');
+      cvContent = '';
+      uploadedFileState = null;
+    }
+
+    // Drag & Drop Unterstützung
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropZone.classList.add('border-blue-500', 'bg-blue-50/50');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+    });
+    dropZone.addEventListener('drop', async e => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        await processUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function loadSampleCV() {
+      if (!document.getElementById('user-firstname').value.trim()) {
+        document.getElementById('user-firstname').value = 'Oana Alina';
+      }
+      if (!document.getElementById('user-lastname').value.trim()) {
+        document.getElementById('user-lastname').value = 'May';
+      }
+      cvContent =
+`Senior Quality Assurance (QA) Specialist – 15 Jahre Berufserfahrung in Software-Testing, Qualitätssicherung & Prozessanalyse
+
+Kernkompetenzen:
+- 15 Jahre Erfahrung im manuellen und systematischen Software-Testing (Web, Mobile, Enterprise-Anwendungen)
+- Test-Design, Testfall-Erstellung, Regressionstests, exploratives Testing & Abnahmekriterien
+- Fehlermanagement & Dokumentation (Jira, Confluence, TestRail, Bugzilla)
+- Schnittstellen-Kommunikation zwischen Fachabteilung, Entwicklung, Produktmanagement und Kundensupport
+- Strukturierte Arbeitsweise, hohe Sorgfalt, ruhiges Arbeiten auch bei komplexen Abläufen
+- Sprachen: Deutsch, Englisch, Rumänisch`;
+
+      uploadedFileState = { type: 'sample', fileName: '', numPages: 1 };
+      updateFileStatusUI();
+      document.getElementById('file-status-box').classList.remove('hidden');
+
+      const sampleMsg = currentLang === 'en' ? 'Sample profile (15 years QA) loaded!' :
+                        currentLang === 'ro' ? 'Profilul exemplu (15 ani QA) a fost încărcat!' :
+                        'Beispiel-Lebenslauf (15 Jahre QA-Erfahrung) geladen!';
+      showNotification(sampleMsg);
+    }
+
+    // ==================== ANALYSE-LOGIK ====================
+    function startAnalysis() {
+      const firstName = document.getElementById('user-firstname').value.trim();
+      const lastName = document.getElementById('user-lastname').value.trim();
+
+      if (!firstName || !lastName) {
+        const msg = currentLang === 'en' ? 'Please enter both your first name and last name.' :
+                    currentLang === 'ro' ? 'Te rugăm să introduci atât prenumele, cât și numele de familie.' :
+                    'Bitte gib sowohl deinen Vornamen als auch deinen Familiennamen ein.';
+        showNotification(msg);
+        return;
+      }
+      if (!cvContent.trim()) {
+        const msg = currentLang === 'en' ? 'Please upload your resume or load the sample profile.' :
+                    currentLang === 'ro' ? 'Te rugăm să încarci CV-ul tău sau să alegi exemplul.' :
+                    'Bitte lade deinen Lebenslauf hoch oder nutze den Beispiel-Button.';
+        showNotification(msg);
+        return;
+      }
+
+      document.getElementById('screen-1').classList.add('hidden');
+      document.getElementById('screen-loading').classList.remove('hidden');
+
+      setTimeout(() => {
+        renderAnalysisScreen();
+        goToStep(2);
+      }, 450);
+    }
+
+    function detectSkillsFromCV(cvText) {
+      const lower = cvText.toLowerCase();
+      const skillMap = [
+        { key: 'qa', label: '15+ Jahre QA- & Test-Fundament' },
+        { key: 'test', label: 'Systematisches Test-Design & Fehleranalyse' },
+        { key: 'jira', label: 'Ticket- & Dokumentations-Profi (Jira/Confluence)' },
+        { key: 'prozess', label: 'Strukturierte Prozessanalyse' },
+        { key: 'kommunikation', label: 'Schnittstellen- & Kundenkommunikation' },
+        { key: 'support', label: 'Kundenorientierung & Problemlösung' },
+        { key: 'detail', label: 'Qualitätsbewusstsein & Detailgenauigkeit' }
+      ];
+
+      const matched = skillMap.filter(s => lower.includes(s.key)).map(s => s.label);
+      if (matched.length < 4) {
+        return [
+          'Qualitätsbewusstsein & Detailgenauigkeit',
+          'Strukturierte Prozessanalyse',
+          'Systematisches Test-Design',
+          'Technisches Systemverständnis',
+          'Schnittstellen-Kommunikation'
+        ];
+      }
+      return matched;
+    }
+
+    function renderAnalysisScreen() {
+      const firstName = document.getElementById('user-firstname').value.trim();
+      const lastName = document.getElementById('user-lastname').value.trim();
+      const fullName = `${firstName} ${lastName}`.trim() || 'Dir';
+      const hasLongQa = /15|qa|quality|test/i.test(cvContent);
+
+      document.getElementById('analysis-greeting').textContent =
+        currentLang === 'en' ? `Welcome, ${fullName}! Your Career & Strength Analysis` :
+        currentLang === 'ro' ? `Bun venit, ${fullName}! Analiza profilului tău` :
+        `Hallo ${fullName}! Deine Stärken- & Richtungsanalyse`;
+
+      if (currentLang === 'en') {
+        document.getElementById('qa-foundation-text').textContent =
+          'Your 15 years of QA experience remain a core part of who you are – even if you explore a new professional path. Structure, precision, and calm problem-solving make you immediately valuable in all three options.';
+      } else if (currentLang === 'ro') {
+        document.getElementById('qa-foundation-text').textContent =
+          'Cei 15 ani de experiență în QA rămân o parte esențială din tine – chiar dacă îți dorești o nouă direcție profesională. Structura, atenția la detalii și calmul tău te fac valoros în oricare dintre cele trei opțiuni.';
+      } else {
+        document.getElementById('qa-foundation-text').textContent = hasLongQa
+          ? 'Deine 15-jährige QA-Erfahrung bleibt ein fester Teil von dir – selbst wenn du dich beruflich neu ausrichtest. Struktur, Sorgfalt und ruhige Problemlösung machen dich in jeder dieser drei Optionen sofort wertvoll.'
+          : 'Deine analytischen Stärken und deine strukturierte Arbeitsweise bilden ein starkes Fundament für alle drei regionalen und digitalen Wege.';
+      }
+
+      const skills = detectSkillsFromCV(cvContent);
+      const container = document.getElementById('detected-skills');
+      container.innerHTML = skills.map(s =>
+        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>${s}
+        </span>`
+      ).join('');
+    }
+
+    // ==================== SCREEN 3: WEITERBILDUNG, SPRACHE & VORFILTER-PORTALE ====================
+    const directionData = {
+      1: {
+        badge: 'Option 1 • Region Falkensee, Dallgow & Spandau',
+        title: 'Ausbildung 2027 (passend zu deinem Profil)',
+        courses: [
+          {
+            id: 'c1-1',
+            title: 'Bewerbungs- & Profil-Werkstatt: 15 Jahre Praxis als Trumpf für Ausbildung 2027',
+            provider: 'IHK Potsdam / Agentur für Arbeit Nauen & Spandau',
+            duration: '2 Wochen • Kostenfrei / Beratung',
+            desc: 'Übersetze deine bisherige Berufserfahrung überzeugend für Ausbildungsbetriebe in Falkensee, Dallgow-Döberitz und Spandau.'
+          },
+          {
+            id: 'c1-2',
+            title: 'Vorbereitungskurs IT- & Kaufmännische Grundlagen (MS Office, ERP, Prozesse)',
+            provider: 'VHS Havelland / Bildungsanbieter (AZAV)',
+            duration: '4 Wochen • Bildungsgutschein möglich',
+            desc: 'Frischt kaufmännische Abläufe, Excel/Office und moderne digitale Büroprozesse vor Ausbildungsstart 2027 auf.'
+          },
+          {
+            id: 'c1-3',
+            title: 'Umschulung vs. Reguläre Ausbildung 2027 – Förder-Check',
+            provider: 'Bundesagentur für Arbeit (KURSNET)',
+            duration: 'Individueller Termin',
+            desc: 'Prüfe, ob neben der regulären Ausbildung 2027 auch eine verkürzte Umschulung mit voller Förderung infrage kommt.'
+          }
+        ],
+        portals: [
+          { label: 'Bundesagentur: Ausbildung 2027 Falkensee & Umgebung', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=Falkensee&umkreis=15' },
+          { label: 'Ausbildung.de: Falkensee / Dallgow / Spandau', url: 'https://www.ausbildung.de/suche/?search=2027&where=Dallgow-D%C3%B6beritz' },
+          { label: 'IHK Lehrstellenbörse Brandenburg / Potsdam', url: 'https://www.ihk-lehrstellenboerse.de/' },
+          { label: 'StepStone: Ausbildung 2027 Berlin-Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-2027/in-berlin-spandau' }
+        ]
+      },
+      2: {
+        badge: 'Option 2 • Direkt vor der Haustür',
+        title: 'Jobs in der Nähe: Büro / Havelpark / Karls',
+        courses: [
+          {
+            id: 'c2-1',
+            title: 'Büromanagement, Auftragsabwicklung & Moderne Office-Organisation',
+            provider: 'Dekra / WBS Training (AZAV)',
+            duration: '4–8 Wochen • 100 % förderfähig',
+            desc: 'Ideal für den direkten Einstieg in lokale Büros, im Havelpark Dallgow oder bei Karls in Elstal.'
+          },
+          {
+            id: 'c2-2',
+            title: 'Qualitäts- & Prozessmanagement im Dienstleistungs- & Handelsumfeld',
+            provider: 'TÜV Akademie / IHK',
+            duration: '3 Wochen • Zertifikat',
+            desc: 'Verbindet deine 15 Jahre QA-Blick mit Servicequalität, Reklamationsbearbeitung und Filial-/Betriebsabläufen.'
+          }
+        ],
+        portals: [
+          { label: 'Karriere bei Karls Erlebnis-Dorf (Elstal)', url: 'https://karls.de/jobs/' },
+          { label: 'Bundesagentur: Jobs in Dallgow-Döberitz & Havelpark', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&wo=Dallgow-D%C3%B6beritz&umkreis=10' },
+          { label: 'Indeed: Büro & Verwaltung Falkensee / Dallgow', url: 'https://de.indeed.com/jobs?q=B%C3%BCro+Verwaltung&l=Dallgow-D%C3%B6beritz&radius=10' },
+          { label: 'StepStone: Jobs in Falkensee & Spandau', url: 'https://www.stepstone.de/jobs/in-falkensee?radius=10' }
+        ]
+      },
+      3: {
+        badge: 'Option 3 • 100 % Homeoffice',
+        title: 'Remote-Stellen für QA / Kundensupport',
+        courses: [
+          {
+            id: 'c3-1',
+            title: 'ISTQB Certified Tester Foundation Level (CTFL 4.0) – Auffrischung',
+            provider: 'ISTQB / Gasq (Online)',
+            duration: '2–3 Wochen • International anerkannt',
+            desc: 'Macht deine 15 Jahre praktische QA-Erfahrung auf dem Papier sofort für Remote-Recruiter sichtbar.'
+          },
+          {
+            id: 'c3-2',
+            title: 'Customer Success, Zendesk/Jira Service Management & Remote Support',
+            provider: 'Coursera / Udemy / Bildungsträger',
+            duration: '3 Wochen • Praxisnah',
+            desc: 'Optimal, wenn du dein technisches Verständnis im 2nd-Level-Support oder Customer Operations einsetzen willst.'
+          }
+        ],
+        portals: [
+          { label: 'Bundesagentur: QA / Softwaretester (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=QA%20Tester&homeoffice=true' },
+          { label: 'Bundesagentur: Kundensupport (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&homeoffice=true' },
+          { label: 'StepStone: Remote QA & Customer Support', url: 'https://www.stepstone.de/jobs/qa-support/in-home-office' },
+          { label: 'Indeed: 100 % Remote QA / Support Deutschland', url: 'https://de.indeed.com/jobs?q=QA+OR+Kundensupport&l=Homeoffice' }
+        ]
+      }
+    };
+
+    function openDirection(dirId) {
+      currentDirection = dirId;
+      const data = directionData[dirId];
+
+      [1, 2, 3].forEach(id => {
+        const tab = document.getElementById(`tab-dir-${id}`);
+        if (id === dirId) {
+          tab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm';
+        } else {
+          tab.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100';
+        }
+      });
+
       document.getElementById('dir-badge').textContent = data.badge;
       document.getElementById('dir-title').textContent = data.title;
 
       const coursesContainer = document.getElementById('courses-list');
       coursesContainer.innerHTML = data.courses.map(c => {
         const isSaved = savedCourses.has(c.id);
-// ... existing code ... -->
+        return `
+          <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/60 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900 leading-snug">${c.title}</h4>
+              <button type="button" onclick="toggleSaveCourse('${c.id}')"
+                class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg border ${isSaved ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                ${isSaved ? '✓ Gemerkt' : '+ Merken'}
+              </button>
+            </div>
+            <p class="text-xs text-slate-600">${c.desc}</p>
+            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 pt-1">
+              <span>🏫 ${c.provider}</span>
+              <span class="font-semibold text-blue-700">${c.duration}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       const portalsContainer = document.getElementById('live-portal-links');
       portalsContainer.innerHTML = data.portals.map(p =>
         `<a href="${p.url}" target="_blank" rel="noopener noreferrer"
@@ -553,7 +1250,38 @@
     }
 
     function toggleSaveCourse(id) {
-// ... existing code ... -->
+      if (savedCourses.has(id)) {
+        savedCourses.delete(id);
+      } else {
+        savedCourses.add(id);
+        showNotification('Weiterbildung auf deiner Merkliste gespeichert!');
+      }
+      document.getElementById('saved-courses-count').textContent = `${savedCourses.size} gemerkt`;
+      openDirection(currentDirection);
+    }
+
+    function evaluateLanguages() {
+      const de = document.getElementById('de-level').value;
+      const en = document.getElementById('en-level').value;
+      const resultEl = document.getElementById('lang-eval-result');
+      const coursesEl = document.getElementById('lang-courses-list');
+
+      let advice = '';
+      let recs = [];
+
+      if (de === 'A2' || de === 'B1') {
+        advice = `Mit Deutsch <strong>${de}</strong> empfiehlt sich für Ausbildung 2027 und Büro/Havelpark ein berufsbegleitender B2-Kurs. Für internationale Remote-QA-Stellen ist dein Englisch (<strong>${en}</strong>) schon ein starker Türöffner.`;
+        recs.push('BAMF Berufssprachkurs Deutsch B2 (kostenfrei über Agentur für Arbeit)');
+      } else {
+        advice = `Sehr gute Ausgangslage! Mit Deutsch <strong>${de}</strong> erfüllst du die Anforderungen für Ausbildung 2027 sowie Büro-/Service-Stellen bei Karls &amp; im Havelpark problemlos.`;
+      }
+
+      if (en === 'A2' || en === 'B1') {
+        recs.push('Business & Technical English for QA & Customer Support (B1 → B2)');
+      } else {
+        recs.push('Optional: English Communication for International Remote Teams (C1)');
+      }
+
       resultEl.innerHTML = advice;
       coursesEl.innerHTML = recs.map(r =>
         `<div class="text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
