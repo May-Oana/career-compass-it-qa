@@ -1031,7 +1031,7 @@ Kernkompetenzen:
         }
       }
 
-      // 2. Echte Fachbereiche & Keywords im hochgeladenen Lebenslauf prüfen
+      // 2. Echte Fachbereiche & Keywords im hochgeladenen Lebenslauf prüfen (inkl. Medizin/Chirurgie DE/EN/RO)
       const domainRules = [
         {
           id: 'it_qa',
@@ -1039,6 +1039,13 @@ Kernkompetenzen:
           labelEn: 'IT & Software Quality Assurance (QA)',
           labelRo: 'IT & Asigurarea Calității Software (QA)',
           keywords: ['qa', 'quality assurance', 'software-testing', 'software testing', 'tester', 'test automation', 'playwright', 'cypress', 'selenium', 'jira', 'istqb', 'bug', 'regression', 'informatik', 'developer', 'software']
+        },
+        {
+          id: 'health_social',
+          labelDe: 'Medizin, Chirurgie & Gesundheitswesen',
+          labelEn: 'Medicine, Surgery & Healthcare',
+          labelRo: 'Medicină, Chirurgie & Sănătate',
+          keywords: ['medic', 'chirurg', 'chirurgie', 'chirugie', 'generala', 'generală', 'doctor', 'arzt', 'ärztin', 'pflege', 'medizin', 'praxis', 'krankenhaus', 'klinik', 'spital', 'pacient', 'patient', 'betreuung', 'apotheke', 'asistent', 'medical', 'ingrijire', 'sanatate']
         },
         {
           id: 'office_admin',
@@ -1060,17 +1067,10 @@ Kernkompetenzen:
           labelEn: 'Logistics, Warehouse & Operations',
           labelRo: 'Logistică, Depozit & Operațiuni',
           keywords: ['logistik', 'lager', 'kommission', 'versand', 'disposition', 'produktion', 'qualität', 'montage', 'technik', 'fahrer', 'depozit', 'logistica']
-        },
-        {
-          id: 'health_social',
-          labelDe: 'Gesundheit, Pflege & Soziales',
-          labelEn: 'Healthcare, Nursing & Social Work',
-          labelRo: 'Sănătate, Îngrijire & Domeniul Social',
-          keywords: ['pflege', 'medizin', 'arzt', 'praxis', 'krankenhaus', 'klinik', 'betreuung', 'pädagog', 'kita', 'erzieher', 'apotheke', 'asistent', 'medical', 'ingrijire']
         }
       ];
 
-      let bestDomain = domainRules[1];
+      let bestDomain = domainRules[2];
       let bestScore = 0;
 
       domainRules.forEach(rule => {
@@ -1084,14 +1084,18 @@ Kernkompetenzen:
       if (bestScore === 0) {
         bestDomain = {
           id: 'general',
-          labelDe: 'Branchenübergreifendes Praxisprofil',
-          labelEn: 'Cross-Industry Practical Profile',
-          labelRo: 'Profil Practic Interdisciplinar'
+          labelDe: 'Individuelles Praxisprofil',
+          labelEn: 'Individual Practical Profile',
+          labelRo: 'Profil Practic Individual'
         };
       }
 
-      // 3. Echte Skills, Tools & Stärken direkt aus dem CV-Text extrahieren
+      // 3. Echte Skills, Tools & Stärken direkt aus dem CV-Text extrahieren (DE / EN / RO)
       const skillExtractors = [
+        { regex: /chirurg|chirugie|surgery/i, text: 'Chirurgische Fachkompetenz & Präzision unter Verantwortung', keyword: 'Chirurgie & Präzision' },
+        { regex: /medic|doctor|arzt|ärztin|klinik|spital|krankenhaus|medical/i, text: 'Klinische Diagnostik, Medizinische Abläufe & Patientensicherheit', keyword: 'Medizin & Diagnostik' },
+        { regex: /generala|generală|allgemein/i, text: 'Breites medizinisches Grundlagen- & Behandlungsspektrum', keyword: 'Allgemeinmedizin / Chirurgie' },
+        { regex: /pflege|praxis|patient|pacient|betreuung|ingrijire/i, text: 'Patientenbetreuung, Empathie & Dokumentation', keyword: 'Patientenbetreuung' },
         { regex: /qa|quality assurance|qualitätssicherung|software.?test/i, text: 'Software-Qualitätssicherung & Testing', keyword: 'QA / Testing' },
         { regex: /automation|playwright|cypress|selenium/i, text: 'Test-Automatisierung (Playwright/Cypress/Selenium)', keyword: 'Test-Automatisierung' },
         { regex: /jira|confluence|testrail|trello|asana|ticket/i, text: 'Ticket-, Projekt- & Dokumentations-Tools (Jira)', keyword: 'Jira & Dokumentation' },
@@ -1102,7 +1106,6 @@ Kernkompetenzen:
         { regex: /verwaltung|sachbearbeit|buchhaltung|rechnung|vertrag|admin/i, text: 'Sachbearbeitung & Kaufmännische Abläufe', keyword: 'Verwaltung & Büro' },
         { regex: /verkauf|einzelhandel|filiale|kasse|ware|bestand/i, text: 'Handel, Warenfluss & Filialorganisation', keyword: 'Handel & Organisation' },
         { regex: /lager|logistik|versand|kommission|disposition/i, text: 'Logistik, Disposition & Prozesssicherheit', keyword: 'Logistik & Prozesse' },
-        { regex: /pflege|medizin|praxis|patient|betreuung|sozial/i, text: 'Empathie, Betreuung & Gesundheitswesen', keyword: 'Gesundheit & Betreuung' },
         { regex: /team|führung|leitung|koordination|schnittstelle|kommunikation/i, text: 'Teamkoordination & Schnittstellen-Kommunikation', keyword: 'Team & Kommunikation' },
         { regex: /analyse|analytisch|prozess|struktur|sorgfalt|genauigkeit/i, text: 'Strukturierte Analyse & Hohe Sorgfalt', keyword: 'Prozessanalyse & Sorgfalt' },
         { regex: /englisch|english/i, text: 'Englischkenntnisse im Beruf', keyword: 'Englisch' },
@@ -1113,20 +1116,29 @@ Kernkompetenzen:
       const extractedSkills = matchedObjects.map(item => item.text);
       const topKeywords = matchedObjects.slice(0, 3).map(item => item.keyword);
 
-      // Dynamischer Fallback nur, falls im CV extrem wenige Stichworte vorkommen
+      // Falls im kurzen CV nur wenige Begriffe stehen: echte Fachbegriffe ohne Namen/Familienstand extrahieren
       if (extractedSkills.length === 0) {
-        const rawWords = cvText
-          .split(/[\s,;|•\-\n\r]+/)
-          .filter(w => w.length >= 5 && /^[A-ZÄÖÜ][a-zäöüß]+$/.test(w))
-          .slice(0, 4);
-        if (rawWords.length > 0) {
-          rawWords.forEach(w => extractedSkills.push(`Praxiserfahrung: ${w}`));
+        const firstNameWords = (document.getElementById('user-firstname')?.value || '').toLowerCase().split(/\s+/);
+        const lastNameWords = (document.getElementById('user-lastname')?.value || '').toLowerCase().split(/\s+/);
+        const ignoreWords = new Set([
+          ...firstNameWords, ...lastNameWords,
+          'profil', 'profile', 'lebenslauf', 'resume', 'curriculum', 'vitae',
+          'adresse', 'address', 'telefon', 'email', 'linkedin', 'familienstand',
+          'verheiratet', 'ledig', 'kind', 'kinder', 'dallgow', 'döberitz',
+          'falkensee', 'spandau', 'berlin', 'elstal', 'straße', 'strasse'
+        ]);
+
+        const meaningfulTokens = cvText
+          .split(/[\s,;|•\-\n\r:()]+/)
+          .map(w => w.trim())
+          .filter(w => w.length >= 4 && /^[A-Za-zÄÖÜäöüßĂÂÎȘȚăâîșț]+$/.test(w) && !ignoreWords.has(w.toLowerCase()));
+
+        const uniqueTokens = [...new Set(meaningfulTokens)].slice(0, 4);
+        if (uniqueTokens.length > 0) {
+          uniqueTokens.forEach(tok => extractedSkills.push(`Erkannter Schwerpunkt: ${tok}`));
+          topKeywords.push(...uniqueTokens.slice(0, 3));
         } else {
-          extractedSkills.push(
-            'Zuverlässige & strukturierte Arbeitsweise',
-            'Schnelle Einarbeitung in neue Abläufe',
-            'Teamfähigkeit & Kundenorientierung'
-          );
+          extractedSkills.push('Individuelles Profil aus dem hochgeladenen Lebenslauf');
         }
       }
 
@@ -1134,8 +1146,9 @@ Kernkompetenzen:
         yearsExp,
         domain: bestDomain,
         skills: extractedSkills.slice(0, 8),
-        topKeywords: topKeywords.length > 0 ? topKeywords : ['Qualitätsbewusstsein', 'Struktur', 'Zuverlässigkeit'],
-        isItQa: bestDomain.id === 'it_qa'
+        topKeywords: topKeywords.length > 0 ? topKeywords : [bestDomain.labelDe],
+        isItQa: bestDomain.id === 'it_qa',
+        isMedical: bestDomain.id === 'health_social'
       };
     }
 
@@ -1145,7 +1158,7 @@ Kernkompetenzen:
       const fullName = `${firstName} ${lastName}`.trim() || 'Dir';
 
       analyzedProfile = analyzeResumeDynamically(cvContent);
-      const { yearsExp, domain, skills, topKeywords, isItQa } = analyzedProfile;
+      const { yearsExp, domain, skills, topKeywords, isItQa, isMedical } = analyzedProfile;
 
       // Begrüßung
       document.getElementById('analysis-greeting').textContent =
@@ -1169,9 +1182,9 @@ Kernkompetenzen:
           `🏆 ${yearsExp}+ Jahre Berufserfahrung erkannt`;
       } else {
         expBadge.textContent =
-          currentLang === 'en' ? '🏆 Live CV Skills Extracted' :
-          currentLang === 'ro' ? '🏆 Competențe extrase live din CV' :
-          '🏆 Praxis-Stärken live aus CV extrahiert';
+          currentLang === 'en' ? '🏆 Live CV Profile Parsed' :
+          currentLang === 'ro' ? '🏆 Profil extras live din CV' :
+          '🏆 Profil live aus Lebenslauf extrahiert';
       }
 
       // Dynamischer Analysetext + „Im Herzen QA“-Transfer
@@ -1185,6 +1198,12 @@ Kernkompetenzen:
           : `Wir haben deine Fähigkeiten (${highlightSkills}) live aus deinem Lebenslauf extrahiert. Deine QA-Denkweise bleibt dein größter Vorteil – egal ob bei einer Ausbildung 2027, vor Ort oder remote.`;
 
         transferEl.textContent = `Deine extrahierten Stärken (${highlightSkills}) übertragen wir direkt auf alle 3 Wege: als strukturierter Azubi 2027, als verlässliche Organisationskraft im Büro/Havelpark/Karls oder als erfahrene Kraft im Remote-QA & Support.`;
+      } else if (isMedical) {
+        foundationEl.textContent = yearsExp > 0
+          ? `Wir haben deinen medizinischen Hintergrund (${yearsExp}+ Jahre im Bereich „${domainLabel}“) und deine Schwerpunkte (${highlightSkills}) live aus deinem Lebenslauf erkannt.`
+          : `Wir haben deinen Hintergrund im Bereich „${domainLabel}“ (${highlightSkills}) live aus deinem Lebenslauf erkannt – auch bei kompakten Profilangaben.`;
+
+        transferEl.textContent = `Deine medizinische Sorgfalt, Entscheidungsstärke und präzise Arbeitsweise (${highlightSkills}) sind ein riesiger Vorteil – sowohl bei einer Ausbildung 2027 in der Region als auch in Praxis-/Büro-Organisation oder Telemedizin & Patienten-Support.`;
       } else {
         foundationEl.textContent = yearsExp > 0
           ? `Wir haben deinen Lebenslauf live ausgewertet (${yearsExp}+ Jahre Praxis im Bereich „${domainLabel}“) und deine Kernkompetenzen (${highlightSkills}) extrahiert.`
