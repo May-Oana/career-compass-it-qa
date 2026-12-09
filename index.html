@@ -70,7 +70,7 @@
           </svg>
         </div>
         <span class="font-bold text-lg tracking-tight text-slate-900">CareerCompass</span>
-        <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">IT &amp; QA Edition</span>
+        <span id="header-edition-badge" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Live PDF-Analyse</span>
       </div>
 
       <!-- 3-Schritt-Navigation -->
@@ -150,22 +150,22 @@
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <label for="cv-file" class="block text-sm font-semibold text-slate-800">
-              <span data-i18n="cvLabel">Dein Lebenslauf oder Skill-Profil</span> <span class="text-rose-500">*</span>
+              <span data-i18n="cvLabel">Dein Lebenslauf (PDF, TXT, CSV)</span> <span class="text-rose-500">*</span>
             </label>
-            <button type="button" onclick="loadSampleCV()"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200/70 transition">
-              <span>📋</span>
-              <span data-i18n="sampleBtn">Beispiel-Lebenslauf (15 Jahre QA) laden</span>
-            </button>
           </div>
 
           <!-- Dropzone für TXT, CSV und PDF -->
           <div id="drop-zone"
             onclick="document.getElementById('cv-file').click()"
             class="border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-xl p-5 text-center cursor-pointer transition">
-            <input id="cv-file" type="file" accept=".txt,.pdf,.md,.csv" class="hidden" onchange="handleFileSelect(event)" />
+            <input id="cv-file" type="file" accept=".pdf,.txt,.md,.csv" class="hidden" onchange="handleFileSelect(event)" />
             <div class="flex items-center justify-center gap-2 text-sm text-slate-600">
-              <span class="text-blue-600 font-semibold" data-i18n="uploadAction">☁️ Datei hochladen</span>
+              <span class="text-blue-600 font-semibold" data-i18n="uploadAction">☁️ PDF-Lebenslauf hochladen</span>
+              <span data-i18n="uploadHint">oder per Drag &amp; Drop ablegen (PDF, TXT, CSV)</span>
+            </div>
+          </div>
+
+          <!-- Kompakte grüne Bestätigungs-Box -->
               <span data-i18n="uploadHint">oder per Drag &amp; Drop ablegen (TXT, PDF, CSV)</span>
             </div>
           </div>
@@ -204,20 +204,20 @@
     <section id="screen-loading" class="hidden max-w-lg mx-auto py-20 text-center">
       <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm flex flex-col items-center">
         <div class="spinner mb-4"></div>
-        <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="loadingTitle">Dein IT/QA-Profil wird analysiert...</h2>
-        <p class="text-sm text-slate-500" data-i18n="loadingDesc">Wir verbinden deine 15 Jahre QA-Fundament mit Ausbildung 2027, lokalen Stellen (Büro/Havelpark/Karls) und Remote-QA-Jobs.</p>
+        <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="loadingTitle">Dein Lebenslauf wird in Echtzeit analysiert...</h2>
+        <p class="text-sm text-slate-500" data-i18n="loadingDesc">Wir extrahieren deine persönlichen Stärken, Berufserfahrung und Fachrichtung direkt aus dem hochgeladenen Dokument.</p>
       </div>
     </section>
 
     <!-- ==================== SCREEN 2: ANALYSE & 3 RICHTUNGEN ==================== -->
     <section id="screen-2" class="hidden space-y-8">
-      <!-- Top Profile + Dynamisches Erfahrungs- & QA-Herz-Fundament Banner -->
+      <!-- Top Profile + 100 % Dynamisches Erfahrungs- & Kompetenz-Banner -->
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
-                ✨ <span data-i18n="profileBadge">Live-CV-Analyse</span>
+                ✨ <span data-i18n="profileBadge">Echtzeit-PDF-Analyse</span>
               </span>
               <span id="dynamic-experience-badge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                 🏆 Profil-Analyse aktiv
@@ -225,8 +225,8 @@
               <span id="dynamic-domain-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
                 📂 Fachrichtung erkannt
               </span>
-              <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                ❤️ <span data-i18n="qaHeartBadge">QA-Mindset im Herzen</span>
+              <span id="dynamic-mindset-badge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                💡 Übertragbare Kernstärke
               </span>
             </div>
             <h2 id="analysis-greeting" class="text-2xl font-bold text-slate-900">Hallo! Hier ist deine Auswertung</h2>
@@ -239,14 +239,14 @@
 
         <!-- Dynamisch extrahierte Fähigkeiten & Keywords direkt aus dem CV -->
         <div class="space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="skillsLabel">Live aus deinem Lebenslauf extrahierte Fähigkeiten &amp; Schwerpunkte:</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="skillsLabel">Live aus deinem hochgeladenen Lebenslauf extrahierte Fähigkeiten &amp; Themen:</p>
           <div id="detected-skills" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Live-Transfer-Box: Wie deine Fähigkeiten & dein QA-Herz den neuen Weg tragen -->
+        <!-- Live-Transfer-Box: Dynamisch passend zum jeweiligen Lebenslauf -->
         <div class="p-4 rounded-xl bg-gradient-to-r from-blue-50/80 via-teal-50/70 to-indigo-50/60 border border-blue-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
-            <p class="text-xs font-bold text-slate-900" data-i18n="qaHeartTitle">❤️ „Im Herzen QA“ – Dein übertragbarer Mehrwert für jeden neuen Weg:</p>
+            <p id="dynamic-transfer-title" class="text-xs font-bold text-slate-900">💡 Dein persönlicher Mehrwert für jeden neuen Weg:</p>
             <p id="dynamic-transfer-summary" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
         </div>
@@ -360,7 +360,7 @@
                 <span data-i18n="riskTitle">🛡️ Zukunfts- &amp; Risiko-Check</span>
                 <span class="text-amber-700 font-bold" data-i18n="opt3RiskBadge">Mittlerer Wettbewerb</span>
               </div>
-              <p id="opt3-dynamic-risk" class="text-slate-600">Viele Bewerber auf Remote-Stellen – deine nachgewiesene Praxis hebt dich aber deutlich von Quereinsteigern ab.</p>
+              <p id="opt3-dynamic-risk" class="text-slate-600"></p>
             </div>
           </div>
 
@@ -1116,30 +1116,37 @@ Kernkompetenzen:
       const extractedSkills = matchedObjects.map(item => item.text);
       const topKeywords = matchedObjects.slice(0, 3).map(item => item.keyword);
 
-      // Falls im kurzen CV nur wenige Begriffe stehen: echte Fachbegriffe ohne Namen/Familienstand extrahieren
-      if (extractedSkills.length === 0) {
-        const firstNameWords = (document.getElementById('user-firstname')?.value || '').toLowerCase().split(/\s+/);
-        const lastNameWords = (document.getElementById('user-lastname')?.value || '').toLowerCase().split(/\s+/);
-        const ignoreWords = new Set([
-          ...firstNameWords, ...lastNameWords,
-          'profil', 'profile', 'lebenslauf', 'resume', 'curriculum', 'vitae',
-          'adresse', 'address', 'telefon', 'email', 'linkedin', 'familienstand',
-          'verheiratet', 'ledig', 'kind', 'kinder', 'dallgow', 'döberitz',
-          'falkensee', 'spandau', 'berlin', 'elstal', 'straße', 'strasse'
-        ]);
+      // Zusätzlich direkte Phrasen / Stichpunkte aus dem PDF-Text extrahieren, damit keine generischen Wiederholungen entstehen
+      const rawPhrases = cvText
+        .split(/[\n\r•|;]+/)
+        .map(line => line.replace(/^[-–—*•\d.)\s]+/, '').trim())
+        .filter(line => line.length >= 4 && line.length <= 55);
 
-        const meaningfulTokens = cvText
-          .split(/[\s,;|•\-\n\r:()]+/)
-          .map(w => w.trim())
-          .filter(w => w.length >= 4 && /^[A-Za-zÄÖÜäöüßĂÂÎȘȚăâîșț]+$/.test(w) && !ignoreWords.has(w.toLowerCase()));
+      const firstNameWords = (document.getElementById('user-firstname')?.value || '').toLowerCase().split(/\s+/);
+      const lastNameWords = (document.getElementById('user-lastname')?.value || '').toLowerCase().split(/\s+/);
+      const ignoreWords = new Set([
+        ...firstNameWords, ...lastNameWords,
+        'profil', 'profile', 'lebenslauf', 'resume', 'curriculum', 'vitae',
+        'adresse', 'address', 'telefon', 'email', 'linkedin', 'familienstand',
+        'verheiratet', 'ledig', 'kind', 'kinder', 'dallgow', 'döberitz',
+        'falkensee', 'spandau', 'berlin', 'elstal', 'straße', 'strasse'
+      ]);
 
-        const uniqueTokens = [...new Set(meaningfulTokens)].slice(0, 4);
-        if (uniqueTokens.length > 0) {
-          uniqueTokens.forEach(tok => extractedSkills.push(`Erkannter Schwerpunkt: ${tok}`));
-          topKeywords.push(...uniqueTokens.slice(0, 3));
-        } else {
-          extractedSkills.push('Individuelles Profil aus dem hochgeladenen Lebenslauf');
+      rawPhrases.forEach(phrase => {
+        const lowerPhrase = phrase.toLowerCase();
+        const isIgnored = [...ignoreWords].some(w => w.length > 2 && lowerPhrase === w);
+        const hasDigitOnly = /^[\d\s.+/-]+$/.test(phrase);
+        if (!isIgnored && !hasDigitOnly && extractedSkills.length < 8) {
+          const alreadyCovered = extractedSkills.some(s => s.toLowerCase().includes(lowerPhrase));
+          if (!alreadyCovered) {
+            extractedSkills.push(`CV-Schwerpunkt: ${phrase}`);
+            if (topKeywords.length < 3) topKeywords.push(phrase);
+          }
         }
+      });
+
+      if (extractedSkills.length === 0) {
+        extractedSkills.push('Individuelles Profil aus dem hochgeladenen Lebenslauf');
       }
 
       return {
@@ -1160,15 +1167,22 @@ Kernkompetenzen:
       analyzedProfile = analyzeResumeDynamically(cvContent);
       const { yearsExp, domain, skills, topKeywords, isItQa, isMedical } = analyzedProfile;
 
+      // Header-Badge dynamisch an erkanntes Profil anpassen
+      const headerBadge = document.getElementById('header-edition-badge');
+      if (headerBadge) {
+        headerBadge.textContent = isItQa ? 'IT & QA Edition' : isMedical ? 'Medizin & Gesundheit' : 'Live CV-Navigator';
+      }
+
       // Begrüßung
       document.getElementById('analysis-greeting').textContent =
         currentLang === 'en' ? `Welcome, ${fullName}! Your Live Resume Analysis` :
         currentLang === 'ro' ? `Bun venit, ${fullName}! Analiza live a CV-ului tău` :
         `Hallo ${fullName}! Deine Live-CV-Analyse & Karrierewege`;
 
-      // Dynamischer Erfahrungs-Badge & Fachrichtungs-Badge
+      // Dynamische Badges oben auf Screen 2
       const expBadge = document.getElementById('dynamic-experience-badge');
       const domBadge = document.getElementById('dynamic-domain-badge');
+      const mindsetBadge = document.getElementById('dynamic-mindset-badge');
 
       const domainLabel = currentLang === 'en' ? domain.labelEn :
                           currentLang === 'ro' ? domain.labelRo :
@@ -1177,18 +1191,25 @@ Kernkompetenzen:
 
       if (yearsExp > 0) {
         expBadge.textContent =
-          currentLang === 'en' ? `🏆 ${yearsExp}+ Years Experience Recognized` :
-          currentLang === 'ro' ? `🏆 ${yearsExp}+ ani experiență recunoscută` :
+          currentLang === 'en' ? `🏆 ${yearsExp}+ Years Experience` :
+          currentLang === 'ro' ? `🏆 ${yearsExp}+ ani experiență` :
           `🏆 ${yearsExp}+ Jahre Berufserfahrung erkannt`;
       } else {
         expBadge.textContent =
-          currentLang === 'en' ? '🏆 Live CV Profile Parsed' :
-          currentLang === 'ro' ? '🏆 Profil extras live din CV' :
-          '🏆 Profil live aus Lebenslauf extrahiert';
+          currentLang === 'en' ? '🏆 Live PDF Profile Parsed' :
+          currentLang === 'ro' ? '🏆 Profil extras live din PDF' :
+          '🏆 Profil live aus PDF extrahiert';
       }
 
-      // Dynamischer Analysetext + „Im Herzen QA“-Transfer
+      mindsetBadge.textContent = isItQa
+        ? '❤️ QA-Mindset im Herzen'
+        : isMedical
+        ? '❤️ Medizinische Sorgfalt & Verantwortung'
+        : `💡 Fokus: ${topKeywords[0]}`;
+
+      // Dynamischer Analysetext & Transfer-Box
       const foundationEl = document.getElementById('qa-foundation-text');
+      const transferTitleEl = document.getElementById('dynamic-transfer-title');
       const transferEl = document.getElementById('dynamic-transfer-summary');
       const highlightSkills = topKeywords.join(', ');
 
@@ -1197,19 +1218,22 @@ Kernkompetenzen:
           ? `Wir haben deinen Lebenslauf live ausgewertet (${yearsExp}+ Jahre im Bereich ${domainLabel}). Auch wenn du dich beruflich neu orientieren möchtest: Deine QA-Denkweise – Fehler früh erkennen, Prozesse sauber prüfen und Ruhe bewahren – bleibt dein stärkstes Fundament.`
           : `Wir haben deine Fähigkeiten (${highlightSkills}) live aus deinem Lebenslauf extrahiert. Deine QA-Denkweise bleibt dein größter Vorteil – egal ob bei einer Ausbildung 2027, vor Ort oder remote.`;
 
+        transferTitleEl.textContent = '❤️ „Im Herzen QA“ – Dein übertragbarer Mehrwert für jeden neuen Weg:';
         transferEl.textContent = `Deine extrahierten Stärken (${highlightSkills}) übertragen wir direkt auf alle 3 Wege: als strukturierter Azubi 2027, als verlässliche Organisationskraft im Büro/Havelpark/Karls oder als erfahrene Kraft im Remote-QA & Support.`;
       } else if (isMedical) {
         foundationEl.textContent = yearsExp > 0
-          ? `Wir haben deinen medizinischen Hintergrund (${yearsExp}+ Jahre im Bereich „${domainLabel}“) und deine Schwerpunkte (${highlightSkills}) live aus deinem Lebenslauf erkannt.`
-          : `Wir haben deinen Hintergrund im Bereich „${domainLabel}“ (${highlightSkills}) live aus deinem Lebenslauf erkannt – auch bei kompakten Profilangaben.`;
+          ? `Wir haben deinen medizinischen Hintergrund (${yearsExp}+ Jahre im Bereich „${domainLabel}“) und deine Schwerpunkte (${highlightSkills}) live aus deinem PDF-Lebenslauf erkannt.`
+          : `Wir haben deinen Hintergrund im Bereich „${domainLabel}“ (${highlightSkills}) live aus deinem PDF-Lebenslauf extrahiert.`;
 
+        transferTitleEl.textContent = '🩺 Medizinische Präzision & Verantwortung – Dein übertragbarer Mehrwert:';
         transferEl.textContent = `Deine medizinische Sorgfalt, Entscheidungsstärke und präzise Arbeitsweise (${highlightSkills}) sind ein riesiger Vorteil – sowohl bei einer Ausbildung 2027 in der Region als auch in Praxis-/Büro-Organisation oder Telemedizin & Patienten-Support.`;
       } else {
         foundationEl.textContent = yearsExp > 0
           ? `Wir haben deinen Lebenslauf live ausgewertet (${yearsExp}+ Jahre Praxis im Bereich „${domainLabel}“) und deine Kernkompetenzen (${highlightSkills}) extrahiert.`
           : `Wir haben deinen Lebenslauf im Bereich „${domainLabel}“ live analysiert und deine wichtigsten Fähigkeiten (${highlightSkills}) als Basis für alle drei Wege aufbereitet.`;
 
-        transferEl.textContent = `Mit deinem Qualitätsblick und deinen extrahierten Fähigkeiten (${highlightSkills}) baust du direkt auf deinen bisherigen Stärken auf – ohne bei Null anzufangen.`;
+        transferTitleEl.textContent = '💡 Dein persönlicher Mehrwert aus deinem bisherigen Lebenslauf:';
+        transferEl.textContent = `Mit deinen extrahierten Fähigkeiten (${highlightSkills}) baust du direkt auf deinen bisherigen Stärken auf – ohne bei Null anzufangen.`;
       }
 
       // Erkannte Skill-Badges rendern
@@ -1271,6 +1295,7 @@ Kernkompetenzen:
       const opt3Sub = document.getElementById('opt3-dynamic-sub');
       const opt3Desc = document.getElementById('opt3-dynamic-desc');
       const opt3Roles = document.getElementById('opt3-roles-list');
+      const opt3Risk = document.getElementById('opt3-dynamic-risk');
 
       if (isItQa) {
         opt3Title.textContent = 'Remote-Stellen für QA / Kundensupport';
@@ -1283,6 +1308,17 @@ Kernkompetenzen:
           <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Technical Customer Support / 2nd-Level Support:</strong> Fehleranalyse &amp; Ticket-Klärung</span></li>
           <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Customer Success &amp; Onboarding Specialist:</strong> Strukturierte Begleitung von Software-Kunden</span></li>
         `;
+        opt3Risk.textContent = 'Viele Bewerber auf Remote-Stellen – deine QA-Praxis hebt dich aber deutlich von Quereinsteigern ab.';
+      } else if (isMedical) {
+        opt3Title.textContent = 'Remote-Stellen: Telemedizin & Patienten-Support';
+        opt3Sub.textContent = `Aufbauend auf: ${highlightSkills} (100 % Homeoffice)`;
+        opt3Desc.textContent = 'Nutze dein medizinisches Fachwissen aus der Ferne – z. B. in der telefonischen Patientenberatung, Termin-Triage oder im Gesundheits-Service.';
+        opt3Roles.innerHTML = `
+          <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Medizinische Telefon- &amp; Telemedizin-Beratung (Remote):</strong> Patientenfragen &amp; Triage</span></li>
+          <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Health-Tech &amp; Klinik-Support (Homeoffice):</strong> Beratung &amp; Dokumentation für Gesundheitsplattformen</span></li>
+          <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Medizinische Abrechnung &amp; Qualitätsprüfung (Remote):</strong> Prüfung von Unterlagen &amp; Prozessen</span></li>
+        `;
+        opt3Risk.textContent = 'Wachsender Bedarf im digitalen Gesundheitswesen – medizinische Vorkenntnisse sind hier besonders gefragt.';
       } else {
         opt3Title.textContent = 'Remote-Stellen für Kundensupport & Backoffice';
         opt3Sub.textContent = `Aufbauend auf: ${highlightSkills} (100 % Homeoffice)`;
@@ -1292,6 +1328,7 @@ Kernkompetenzen:
           <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Remote Backoffice &amp; Sachbearbeitung:</strong> Auftragsbearbeitung, Datenpflege &amp; Terminkoordination</span></li>
           <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Qualitätskontrolle &amp; Content-Moderation (Homeoffice):</strong> Prüfung von Unterlagen &amp; Prozessen</span></li>
         `;
+        opt3Risk.textContent = 'Viele Bewerber auf Remote-Stellen – deine nachgewiesene Praxiserfahrung hebt dich aber klar ab.';
       }
     }
 
@@ -1299,6 +1336,7 @@ Kernkompetenzen:
     function getDynamicDirectionData(dirId) {
       const profile = analyzedProfile || analyzeResumeDynamically(cvContent);
       const isItQa = profile.isItQa;
+      const isMedical = profile.isMedical;
 
       if (dirId === 1) {
         return {
@@ -1316,10 +1354,12 @@ Kernkompetenzen:
               id: 'c1-2',
               title: isItQa
                 ? 'Vorbereitungskurs IT-Systeme, Software-Prozesse & Kaufmännische Grundlagen'
+                : isMedical
+                ? 'Vorbereitungskurs Medizinische Fachsprache, Praxisorganisation & Abrechnung'
                 : 'Vorbereitungskurs Kaufmännische Grundlagen, MS Office & Büroorganisation',
               provider: 'VHS Havelland / Bildungsanbieter (AZAV)',
               duration: '4 Wochen • Bildungsgutschein möglich',
-              desc: 'Frischt digitale Arbeitsabläufe, Excel/Office und Fachgrundlagen vor Ausbildungsstart 2027 auf.'
+              desc: 'Frischt Fachgrundlagen, digitale Arbeitsabläufe und Dokumentation vor Ausbildungsstart 2027 auf.'
             },
             {
               id: 'c1-3',
@@ -1334,6 +1374,11 @@ Kernkompetenzen:
             { label: 'Ausbildung.de: Falkensee / Dallgow / Spandau', url: 'https://www.ausbildung.de/suche/?search=2027&where=Dallgow-D%C3%B6beritz' },
             { label: 'IHK Lehrstellenbörse Brandenburg / Potsdam', url: 'https://www.ihk-lehrstellenboerse.de/' },
             { label: 'StepStone: Fachinformatiker / IT Ausbildung 2027 Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-2027/in-berlin-spandau' }
+          ] : isMedical ? [
+            { label: 'Bundesagentur: MFA & Gesundheits-Ausbildung 2027 Falkensee', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Medizinische%20Fachangestellte%202027&wo=Falkensee&umkreis=15' },
+            { label: 'Ausbildung.de: Medizin & Pflege (Dallgow / Spandau)', url: 'https://www.ausbildung.de/suche/?search=Medizin&where=Dallgow-D%C3%B6beritz' },
+            { label: 'Ärztekammer Brandenburg / Berlin: MFA-Ausbildung', url: 'https://www.aekb.de/' },
+            { label: 'StepStone: Gesundheit & Pflege Ausbildung 2027 Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-pflege/in-berlin-spandau' }
           ] : [
             { label: 'Bundesagentur: Ausbildung 2027 Falkensee & Umgebung', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=Falkensee&umkreis=15' },
             { label: 'Ausbildung.de: Kaufmännisch & Service (Dallgow/Spandau)', url: 'https://www.ausbildung.de/suche/?search=2027&where=Dallgow-D%C3%B6beritz' },
@@ -1374,7 +1419,11 @@ Kernkompetenzen:
 
       return {
         badge: 'Option 3 • 100 % Homeoffice',
-        title: isItQa ? 'Remote-Stellen für QA / Kundensupport' : 'Remote-Stellen für Kundensupport & Backoffice',
+        title: isItQa
+          ? 'Remote-Stellen für QA / Kundensupport'
+          : isMedical
+          ? 'Remote-Stellen: Telemedizin & Patienten-Support'
+          : 'Remote-Stellen für Kundensupport & Backoffice',
         courses: isItQa ? [
           {
             id: 'c3-1',
@@ -1389,6 +1438,21 @@ Kernkompetenzen:
             provider: 'Coursera / Udemy / Bildungsträger',
             duration: '3 Wochen • Praxisnah',
             desc: 'Optimal, wenn du dein technisches Verständnis im 2nd-Level-Support oder Customer Operations einsetzen willst.'
+          }
+        ] : isMedical ? [
+          {
+            id: 'c3-1',
+            title: 'Telemedizin, Digitale Patientenberatung & Gesundheits-Management',
+            provider: 'TÜV / Medizinische Akademie (Online)',
+            duration: '3–4 Wochen • 100 % Online',
+            desc: 'Ideal, um ärztliche oder klinische Erfahrung in modernen Remote-Gesundheitsdiensten einzusetzen.'
+          },
+          {
+            id: 'c3-2',
+            title: 'Medizinische Dokumentation, Abrechnung & Qualitätsprüfung im Homeoffice',
+            provider: 'WBS Training / IHK (AZAV)',
+            duration: '4 Wochen • Bildungsgutschein möglich',
+            desc: 'Bereitet auf ortsunabhängige Tätigkeiten bei Krankenkassen, Kliniken und Health-Tech-Unternehmen vor.'
           }
         ] : [
           {
@@ -1411,6 +1475,11 @@ Kernkompetenzen:
           { label: 'Bundesagentur: Kundensupport (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&homeoffice=true' },
           { label: 'StepStone: Remote QA & Customer Support', url: 'https://www.stepstone.de/jobs/qa-support/in-home-office' },
           { label: 'Indeed: 100 % Remote QA / Support Deutschland', url: 'https://de.indeed.com/jobs?q=QA+OR+Kundensupport&l=Homeoffice' }
+        ] : isMedical ? [
+          { label: 'Bundesagentur: Medizinische Beratung / Support (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Medizin%20Beratung&homeoffice=true' },
+          { label: 'Bundesagentur: Gesundheitswesen & Dokumentation (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Gesundheitswesen&homeoffice=true' },
+          { label: 'StepStone: Remote Medizin & Patienten-Support', url: 'https://www.stepstone.de/jobs/medizin/in-home-office' },
+          { label: 'Indeed: 100 % Remote Telemedizin / Gesundheit', url: 'https://de.indeed.com/jobs?q=Telemedizin+OR+Patientenbetreuung&l=Homeoffice' }
         ] : [
           { label: 'Bundesagentur: Kundensupport (100 % Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&homeoffice=true' },
           { label: 'Bundesagentur: Sachbearbeitung / Büro (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Sachbearbeitung&homeoffice=true' },
