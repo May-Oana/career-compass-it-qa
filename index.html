@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CareerCompass – IT & QA Edition</title>
+  <!-- Tailwind CSS für responsives, modernes UI -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mozilla PDF.js für sauberes, echtes Auslesen von PDF-Dateien ohne binären Rohcode -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,19 +23,19 @@
       color: #0f172a;
     }
     .gradient-btn {
-      background: linear-gradient(90deg, #2563eb 0%, #0d9488 100%);
+      background: linear-gradient(90deg, #1d4ed8 0%, #0d9488 100%);
       transition: all 0.2s ease;
     }
     .gradient-btn:hover {
-      filter: brightness(1.06);
+      background: linear-gradient(90deg, #1e40af 0%, #0f766e 100%);
       transform: translateY(-1px);
     }
     .card-hover {
-      transition: all 0.22s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .card-hover:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
     }
     .spinner {
       border: 3px solid rgba(37, 99, 235, 0.15);
@@ -44,508 +52,450 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Notification Banner (anstelle von alert()) -->
-  <div id="notification-banner" class="hidden fixed top-4 right-4 z-50 max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center justify-between gap-3">
-    <span id="notification-text" class="text-sm font-medium"></span>
-    <button onclick="hideNotification()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+  <!-- Notification Banner (ersetzt alert() durch eine moderne Meldung) -->
+  <div id="notification-banner" class="hidden fixed top-4 right-4 z-50 max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm">
+    <span id="notification-text" class="flex-1"></span>
+    <button type="button" onclick="hideNotification()" class="text-slate-400 hover:text-white font-bold leading-none text-lg">&times;</button>
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToScreen(1)">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white shadow-sm">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToStep(1)">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-white flex items-center justify-center font-bold shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9"></circle>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
           </svg>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-lg tracking-tight text-slate-900">CareerCompass</span>
-          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">IT &amp; QA Edition</span>
-        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">CareerCompass</span>
+        <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">IT &amp; QA Edition</span>
       </div>
 
-      <!-- Stepper -->
-      <nav class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-medium">
-        <button id="step-btn-1" onclick="goToScreen(1)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-blue-600 font-semibold">
-          <span id="step-badge-1" class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
-          <span data-i18n="step1">Lebenslauf</span>
+      <!-- 3-Schritt-Navigation -->
+      <nav class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm">
+        <button type="button" id="nav-step-1" onclick="goToStep(1)" class="flex items-center gap-1.5 font-semibold text-blue-700 px-2 py-1 rounded-lg">
+          <span id="badge-step-1" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
+          <span data-i18n="step1Nav">Lebenslauf</span>
         </button>
         <span class="text-slate-300">—</span>
-        <button id="step-btn-2" onclick="if(appState.analyzed) goToScreen(2)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-400">
-          <span id="step-badge-2" class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">2</span>
-          <span data-i18n="step2">Richtungen</span>
+        <button type="button" id="nav-step-2" onclick="goToStep(2)" class="flex items-center gap-1.5 font-medium text-slate-400 px-2 py-1 rounded-lg">
+          <span id="badge-step-2" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">2</span>
+          <span data-i18n="step2Nav">Richtungen</span>
         </button>
         <span class="text-slate-300">—</span>
-        <button id="step-btn-3" onclick="if(appState.analyzed) goToScreen(3)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-400">
-          <span id="step-badge-3" class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">3</span>
-          <span data-i18n="step3">Weiterbildung &amp; Live-Jobs</span>
+        <button type="button" id="nav-step-3" onclick="goToStep(3)" class="flex items-center gap-1.5 font-medium text-slate-400 px-2 py-1 rounded-lg">
+          <span id="badge-step-3" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center">3</span>
+          <span data-i18n="step3Nav">Weiterbildung &amp; Live-Jobs</span>
         </button>
       </nav>
 
-      <!-- Language Selector -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Sprache wählen">
-        <button onclick="setLanguage('de')" id="lang-de" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-sm">DE</button>
-        <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">EN</button>
-        <button onclick="setLanguage('ro')" id="lang-ro" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">RO</button>
+      <!-- Durchgängige Sprachwahl (DE / EN / RO) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold" role="group" aria-label="Sprache wählen">
+        <button type="button" id="lang-de" onclick="setLanguage('de')" class="px-2.5 py-1 rounded-lg bg-white text-blue-600 shadow-sm">DE</button>
+        <button type="button" id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">EN</button>
+        <button type="button" id="lang-ro" onclick="setLanguage('ro')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">RO</button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT CONTAINER -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
 
-    <!-- ========================================================= -->
-    <!-- SCREEN 1: EINGABE & LEBENSLAUF (UNVERÄNDERTES WORKFLOW-DESIGN) -->
-    <!-- ========================================================= -->
+    <!-- ==================== SCREEN 1: EINGABE & LEBENSLAUF ==================== -->
     <section id="screen-1" class="max-w-2xl mx-auto">
-      <div class="text-center mb-7">
-        <p class="text-slate-600 text-base sm:text-lg leading-relaxed" data-i18n="s1_subtitle">
+      <div class="text-center mb-6">
+        <!-- Zusätzliche Sprachauswahl direkt auf Screen 1 -->
+        <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-2xs mb-4 text-xs">
+          <span class="text-slate-500 font-medium" data-i18n="chooseLangLabel">Sprache wählen:</span>
+          <button type="button" onclick="setLanguage('de')" id="s1-lang-de" class="px-2.5 py-0.5 rounded-full font-bold bg-blue-600 text-white">Deutsch</button>
+          <button type="button" onclick="setLanguage('en')" id="s1-lang-en" class="px-2.5 py-0.5 rounded-full font-medium text-slate-600 hover:bg-slate-100">English</button>
+          <button type="button" onclick="setLanguage('ro')" id="s1-lang-ro" class="px-2.5 py-0.5 rounded-full font-medium text-slate-600 hover:bg-slate-100">Română</button>
+        </div>
+
+        <h1 class="text-xl sm:text-2xl font-semibold text-slate-700 leading-relaxed" data-i18n="heroSubtitle">
           Gib deinen Namen und deinen aktuellen Lebenslauf ein. Wir analysieren deine IT/QA-Stärken und zeigen dir drei maßgeschneiderte Karrierewege auf.
-        </p>
+        </h1>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
-        <!-- Name Input -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+        <!-- Name -->
         <div>
           <label for="user-name" class="block text-sm font-semibold text-slate-800 mb-2">
-            <span data-i18n="s1_name_label">Wie heißt du?</span> <span class="text-rose-500">*</span>
+            <span data-i18n="nameLabel">Wie heißt du?</span> <span class="text-rose-500">*</span>
           </label>
           <div class="relative">
             <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </span>
-            <input
-              type="text"
-              id="user-name"
-              placeholder="z. B. Alex Weber"
-              class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-            />
+            <input id="user-name" type="text" placeholder="z. B. Alex Weber"
+              class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm text-slate-900" />
           </div>
         </div>
 
-        <!-- CV Input & Upload -->
+        <!-- CV Upload + Textarea -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <label for="user-cv" class="block text-sm font-semibold text-slate-800">
-              <span data-i18n="s1_cv_label">Dein Lebenslauf oder Skill-Profil</span> <span class="text-rose-500">*</span>
+            <label for="cv-text" class="block text-sm font-semibold text-slate-800">
+              <span data-i18n="cvLabel">Dein Lebenslauf oder Skill-Profil</span> <span class="text-rose-500">*</span>
             </label>
-            <button
-              type="button"
-              onclick="loadSampleCV()"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span data-i18n="s1_sample_btn">Beispiel-Lebenslauf (QA Tester) laden</span>
+            <button type="button" onclick="loadSampleCV()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200/70 transition">
+              <span>📋</span>
+              <span data-i18n="sampleBtn">Beispiel-Lebenslauf (15 Jahre QA) laden</span>
             </button>
           </div>
 
-          <!-- File Dropzone -->
-          <label
-            for="cv-file-input"
-            id="dropzone"
-            class="flex items-center justify-center gap-2 w-full py-3.5 px-4 mb-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-blue-50/40 hover:border-blue-400 cursor-pointer transition text-sm text-slate-600"
-          >
-            <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <span>
-              <strong class="text-blue-600 font-semibold" data-i18n="s1_upload_link">Datei hochladen</strong>
-              <span data-i18n="s1_upload_rest"> oder per Drag &amp; Drop ablegen (TXT, PDF)</span>
-            </span>
-            <input id="cv-file-input" type="file" accept=".txt,.pdf,.md,.csv" class="hidden" onchange="handleFileUpload(event)" />
-          </label>
+          <!-- Dropzone für TXT und PDF -->
+          <div id="drop-zone"
+            onclick="document.getElementById('cv-file').click()"
+            class="border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-xl p-4 text-center cursor-pointer transition mb-3">
+            <input id="cv-file" type="file" accept=".txt,.pdf,.md,.csv" class="hidden" onchange="handleFileSelect(event)" />
+            <div class="flex items-center justify-center gap-2 text-sm text-slate-600">
+              <span class="text-blue-600 font-semibold" data-i18n="uploadAction">☁️ Datei hochladen</span>
+              <span data-i18n="uploadHint">oder per Drag &amp; Drop ablegen (TXT, PDF)</span>
+            </div>
+          </div>
 
-          <textarea
-            id="user-cv"
-            rows="6"
+          <!-- Saubere grüne Statuskarte für hochgeladene PDF/TXT Datei (niemals PDF-Rohcode!) -->
+          <div id="file-status-box" class="hidden mb-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="file-status-badge" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">PDF</div>
+              <div class="min-w-0">
+                <p id="file-status-name" class="text-sm font-semibold text-slate-900 truncate">Lebenslauf.pdf</p>
+                <p id="file-status-meta" class="text-xs text-emerald-700">Erfolgreich als Klartext eingelesen – bereit zur Analyse</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearUploadedFile()" title="Datei entfernen"
+              class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-white transition">
+              ✕
+            </button>
+          </div>
+
+          <!-- Lesbares Klartextfeld -->
+          <textarea id="cv-text" rows="6"
             placeholder="Füge hier deinen Lebenslauf, deine bisherigen Stationen im Bereich IT / Software-Testing / QA oder deine wichtigsten Kenntnisse ein..."
-            class="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-          ></textarea>
+            class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm text-slate-800 leading-relaxed"></textarea>
         </div>
 
         <!-- Submit Button -->
-        <div class="pt-1">
-          <button
-            type="button"
-            onclick="startAnalysis()"
-            class="w-full gradient-btn text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 text-base"
-          >
-            <span data-i18n="s1_submit_btn">Lebenslauf analysieren &amp; Richtungen entdecken</span>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
-          </button>
-          <p class="mt-3 text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-            </svg>
-            <span data-i18n="s1_privacy">Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.</span>
-          </p>
-        </div>
+        <button type="button" onclick="startAnalysis()"
+          class="w-full gradient-btn text-white font-semibold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span data-i18n="analyzeBtn">Lebenslauf analysieren &amp; Richtungen entdecken</span>
+          <span>→</span>
+        </button>
+
+        <p class="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+          <span>🛡️</span>
+          <span data-i18n="privacyNote">Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.</span>
+        </p>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- LOADING OVERLAY                                           -->
-    <!-- ========================================================= -->
+    <!-- ==================== LOADING OVERLAY ==================== -->
     <section id="screen-loading" class="hidden max-w-lg mx-auto py-20 text-center">
       <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm flex flex-col items-center">
         <div class="spinner mb-4"></div>
-        <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="loading_title">Dein IT/QA-Profil wird analysiert...</h2>
-        <p class="text-sm text-slate-500" data-i18n="loading_desc">Wir gleichen deine Stärken mit Ausbildung 2027, lokalen Stellen (Havelpark/Karls/Büro) und Remote-QA-Jobs ab.</p>
+        <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="loadingTitle">Dein IT/QA-Profil wird analysiert...</h2>
+        <p class="text-sm text-slate-500" data-i18n="loadingDesc">Wir verbinden deine 15 Jahre QA-Fundament mit Ausbildung 2027, lokalen Stellen (Büro/Havelpark/Karls) und Remote-QA-Jobs.</p>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- SCREEN 2: ANALYSE & 3 MASSGESCHNEIDERTE OPTIONEN           -->
-    <!-- ========================================================= -->
+    <!-- ==================== SCREEN 2: ANALYSE & 3 RICHTUNGEN ==================== -->
     <section id="screen-2" class="hidden space-y-8">
-      <!-- Profil- & Skill-Zusammenfassung -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600" data-i18n="s2_profile_tag">Profil-Analyse abgeschlossen</span>
-            <h1 id="s2-greeting" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Hallo! Hier sind deine erkannten Stärken</h1>
+      <!-- Top Profile + 15 Jahre QA Fundament Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+                ✨ <span data-i18n="profileBadge">Dein Kompetenz-Fundament</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                🏆 <span data-i18n="qaBadge">15 Jahre QA-Erfahrung als Superkraft</span>
+              </span>
+            </div>
+            <h2 id="analysis-greeting" class="text-2xl font-bold text-slate-900">Hallo! Hier ist deine Auswertung</h2>
+            <p id="qa-foundation-text" class="text-sm text-slate-600 max-w-3xl leading-relaxed">
+              Deine 15-jährige QA-Erfahrung bleibt ein fester Teil von dir – selbst wenn du dich beruflich neu ausrichtest. Struktur, Sorgfalt und ruhige Problemlösung machen dich in jeder dieser drei Optionen sofort wertvoll.
+            </p>
           </div>
-          <button onclick="goToScreen(1)" class="text-xs font-semibold text-slate-600 hover:text-blue-600 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
-            &larr; <span data-i18n="s2_edit_cv">Lebenslauf anpassen</span>
+          <button type="button" onclick="goToStep(1)" class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            ← <span data-i18n="editCvBtn">Lebenslauf anpassen</span>
           </button>
         </div>
 
-        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5" data-i18n="s2_skills_label">Erkannte Kernkompetenzen aus deinem Lebenslauf:</p>
-        <div id="detected-skills-container" class="flex flex-wrap gap-2"></div>
+        <!-- Erkannte Skill-Badges -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="skillsLabel">Erkannte Kernkompetenzen aus deinem Profil:</p>
+          <div id="detected-skills" class="flex flex-wrap gap-2"></div>
+        </div>
       </div>
 
       <!-- Überschrift für die 3 Richtungen -->
       <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="s2_heading">Drei empfohlene Richtungen für deine Zukunft</h2>
-        <p class="text-sm text-slate-600 mt-1" data-i18n="s2_subheading">
-          Klicke auf eine Richtung, um passende Vorbereitungskurse und echte Live-Stellenangebote zu öffnen.
+        <h3 class="text-xl font-bold text-slate-900" data-i18n="directionsHeading">Drei empfohlene Richtungen für deine Zukunft</h3>
+        <p class="text-sm text-slate-500 mt-1" data-i18n="directionsSubheading">
+          Wähle einen Weg aus, um passende Weiterbildungen, Sprachkurse und echte Live-Stellenangebote zu öffnen.
         </p>
       </div>
 
-      <!-- 3-Spalten-Grid mit deinen 3 gewünschten Optionen -->
+      <!-- 3-Karten-Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
         <!-- OPTION 1: Ausbildung 2027 (Falkensee, Dallgow, Spandau) -->
-        <article class="bg-white rounded-2xl border-2 border-blue-200 p-6 flex flex-col justify-between card-hover shadow-sm">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200" data-i18n="opt1_badge">
-                Option 1 • Start 2027 • Region
-              </span>
-              <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
-                </svg>
-              </div>
+        <article class="bg-white rounded-2xl border-2 border-blue-100 hover:border-blue-500 p-6 flex flex-col justify-between card-hover">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700" data-i18n="opt1Tag">Option 1 • Neustart 2027</span>
+              <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">🎓</span>
             </div>
-
-            <h3 class="text-lg font-bold text-slate-900 mb-2" data-i18n="opt1_title">
-              Ausbildung 2027 (Falkensee, Dallgow, Spandau)
-            </h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4" data-i18n="opt1_desc">
-              Sichere dir einen anerkannten IHK-Abschluss mit Ausbildungsstart 2027 direkt vor deiner Haustür – optimal abgestimmt auf deine analytische und strukturierte Arbeitsweise.
+            <div>
+              <h4 class="text-lg font-bold text-slate-900" data-i18n="opt1Title">Ausbildung 2027 (Falkensee, Dallgow &amp; Spandau)</h4>
+              <p class="text-xs font-medium text-blue-700 mt-1" data-i18n="opt1Sub">Passend zu deinem Profil &amp; mit deinem QA-Fundament</p>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="opt1Desc">
+              Starte 2027 eine fundierte Ausbildung direkt in deiner Region. Mit deiner Berufserfahrung punktest du bei Betrieben durch Zuverlässigkeit, Struktur und schnelles Verständnis.
             </p>
 
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5" data-i18n="opt1_roles_label">Passende Ausbildungen 2027:</p>
-            <ul class="space-y-2.5 text-sm text-slate-700 mb-5">
-              <li class="flex items-start gap-2">
-                <span class="text-blue-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Fachinformatiker/in (AE / SI):</strong> Softwareentwicklung, Testing &amp; IT-Systeme in Spandau &amp; Falkensee.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-blue-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Kaufmann/-frau für Digitalisierungsmanagement:</strong> Schnittstelle zwischen IT, Prozessen &amp; Verwaltung.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-blue-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Kaufmann/-frau für Büromanagement:</strong> Organisation &amp; digitale Abläufe in Dallgow-Döberitz &amp; Umgebung.</span>
-              </li>
-            </ul>
+            <div class="space-y-2 pt-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="opt1RolesLabel">PASSENDE AUSBILDUNGSBERUFE 2027:</p>
+              <ul class="text-xs text-slate-700 space-y-2">
+                <li class="flex items-start gap-2"><span class="text-blue-600 font-bold">✓</span><span><strong>Fachinformatiker/in</strong> (Systemintegration / Anwendungsentwicklung) – Spandau &amp; Falkensee</span></li>
+                <li class="flex items-start gap-2"><span class="text-blue-600 font-bold">✓</span><span><strong>Kaufleute für Digitalisierungsmanagement</strong> / IT-System-Management – Region Havelland</span></li>
+                <li class="flex items-start gap-2"><span class="text-blue-600 font-bold">✓</span><span><strong>Kaufleute für Büromanagement</strong> oder Verwaltungsfachangestellte – Dallgow &amp; Falkensee</span></li>
+              </ul>
+            </div>
 
-            <!-- Risiko- & Chancen-Check -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 mb-5 text-xs space-y-1">
-              <div class="flex items-center justify-between font-semibold text-slate-800">
-                <span data-i18n="risk_label">Zukunfts- &amp; Risiko-Check:</span>
-                <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Sehr sicher</span>
+            <!-- Zukunfts- & Risiko-Check -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+              <div class="flex justify-between font-semibold text-slate-800">
+                <span data-i18n="riskTitle">🛡️ Zukunfts- &amp; Risiko-Check</span>
+                <span class="text-emerald-700 font-bold" data-i18n="opt1RiskBadge">Geringes Risiko</span>
               </div>
-              <p class="text-slate-600">Hoher Bedarf an Auszubildenden 2027 in Havelland &amp; Berlin-Spandau. Frühzeitige Bewerbung ab Sommer 2026 sichert Top-Plätze.</p>
+              <p class="text-slate-600" data-i18n="opt1RiskDesc">IHK-Abschluss sichert langfristige Perspektive; Bewerbungsstart für 2027 läuft bereits ab Sommer/Herbst 2026.</p>
             </div>
           </div>
 
-          <button
-            onclick="openDirectionPage('ausbildung2027')"
-            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <span data-i18n="opt1_cta">Ausbildung 2027 &amp; Live-Plätze öffnen</span>
-            <span>&rarr;</span>
+          <button type="button" onclick="openDirection(1)"
+            class="mt-6 w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span data-i18n="opt1Btn">Ausbildung 2027 &amp; Live-Plätze öffnen</span> →
           </button>
         </article>
 
-        <!-- OPTION 2: Jobs in der Nähe (Büro / Havelpark / Karls) -->
-        <article class="bg-white rounded-2xl border-2 border-teal-500 p-6 flex flex-col justify-between card-hover shadow-sm">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200" data-i18n="opt2_badge">
-                Option 2 • Direkt vor Ort
-              </span>
-              <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                </svg>
-              </div>
+        <!-- OPTION 2: Jobs in der Nähe (Büro / Havelpark / Karls Erlebnis-Dorf Elstal) -->
+        <article class="bg-white rounded-2xl border-2 border-teal-100 hover:border-teal-500 p-6 flex flex-col justify-between card-hover">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700" data-i18n="opt2Tag">Option 2 • Direkt vor Ort</span>
+              <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">📍</span>
             </div>
-
-            <h3 class="text-lg font-bold text-slate-900 mb-2" data-i18n="opt2_title">
-              Jobs in der Nähe (Büro / Havelpark / Karls)
-            </h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4" data-i18n="opt2_desc">
-              Kurze Arbeitswege in Dallgow-Döberitz, Elstal, Falkensee &amp; Spandau. Nutze deine Genauigkeit und Organisation in regionalen Büros, im Havelpark oder bei Karls.
+            <div>
+              <h4 class="text-lg font-bold text-slate-900" data-i18n="opt2Title">Jobs in der Nähe (Büro / Havelpark / Karls)</h4>
+              <p class="text-xs font-medium text-teal-700 mt-1" data-i18n="opt2Sub">Kurze Arbeitswege in Dallgow-Döberitz, Elstal &amp; Umgebung</p>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="opt2Desc">
+              Nutze dein Organisationstalent, deine Genauigkeit und deinen ruhigen Überblick in lokalen Büro-, Verwaltungs- oder Service-Rollen ohne langes Pendeln nach Berlin-Mitte.
             </p>
 
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5" data-i18n="opt2_roles_label">Lokale Einsatzbereiche:</p>
-            <ul class="space-y-2.5 text-sm text-slate-700 mb-5">
-              <li class="flex items-start gap-2">
-                <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Büro &amp; Verwaltung (Falkensee / Spandau):</strong> Sachbearbeitung, Datenerfassung &amp; Backoffice.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Havelpark Dallgow &amp; Umfeld:</strong> Kundenservice, Warenwirtschaft, Filial- &amp; Center-Organisation.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Karls Erlebnis-Dorf (Elstal):</strong> Verwaltung, Qualitäts-/Prozesskoordination, Gästeservice &amp; Logistik.</span>
-              </li>
-            </ul>
+            <div class="space-y-2 pt-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="opt2RolesLabel">LOKALE EINSATZBEREICHE:</p>
+              <ul class="text-xs text-slate-700 space-y-2">
+                <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">✓</span><span><strong>Büro &amp; Backoffice:</strong> Sachbearbeitung, Auftragsabwicklung &amp; Prozess-Assistenz (Dallgow / Falkensee)</span></li>
+                <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">✓</span><span><strong>Havelpark Dallgow:</strong> Verwaltung, Kundenservice, Filial-Organisation &amp; Qualitätskontrolle</span></li>
+                <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">✓</span><span><strong>Karls Erlebnis-Dorf (Elstal):</strong> Büro/Administration, Gästeservice, Logistik &amp; Betriebsorganisation</span></li>
+              </ul>
+            </div>
 
-            <!-- Risiko- & Chancen-Check -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 mb-5 text-xs space-y-1">
-              <div class="flex items-center justify-between font-semibold text-slate-800">
-                <span data-i18n="risk_label">Zukunfts- &amp; Risiko-Check:</span>
-                <span class="text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">Schneller Einstieg</span>
+            <!-- Zukunfts- & Risiko-Check -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+              <div class="flex justify-between font-semibold text-slate-800">
+                <span data-i18n="riskTitle">🛡️ Zukunfts- &amp; Risiko-Check</span>
+                <span class="text-emerald-700 font-bold" data-i18n="opt2RiskBadge">Sehr hohe Stabilität</span>
               </div>
-              <p class="text-slate-600">Minimale Pendelzeit (10–20 Min.). Sehr gute Quereinstiegs-Chancen durch strukturierte Arbeitsweise &amp; IT-Affinität.</p>
+              <p class="text-slate-600" data-i18n="opt2RiskDesc">Starke regionale Arbeitgeber direkt vor der Haustür, minimaler Fahrtweg (10–20 Min.) und hohe Lebensqualität.</p>
             </div>
           </div>
 
-          <button
-            onclick="openDirectionPage('lokal_nah')"
-            class="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <span data-i18n="opt2_cta">Lokale Jobs (Büro/Havelpark/Karls) öffnen</span>
-            <span>&rarr;</span>
+          <button type="button" onclick="openDirection(2)"
+            class="mt-6 w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span data-i18n="opt2Btn">Lokale Jobs (Havelpark / Karls) öffnen</span> →
           </button>
         </article>
 
-        <!-- OPTION 3: Remote-Stellen für QA / Kundensupport -->
-        <article class="bg-white rounded-2xl border-2 border-indigo-200 p-6 flex flex-col justify-between card-hover shadow-sm">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200" data-i18n="opt3_badge">
-                Option 3 • 100% Homeoffice
-              </span>
-              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
-                </svg>
-              </div>
+        <!-- OPTION 3: Remote-Stellen für QA / Kundensupport (100 % Homeoffice) -->
+        <article class="bg-white rounded-2xl border-2 border-indigo-100 hover:border-indigo-500 p-6 flex flex-col justify-between card-hover">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700" data-i18n="opt3Tag">Option 3 • 100 % Homeoffice</span>
+              <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">💻</span>
             </div>
-
-            <h3 class="text-lg font-bold text-slate-900 mb-2" data-i18n="opt3_title">
-              Remote-Stellen für QA / Kundensupport
-            </h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4" data-i18n="opt3_desc">
-              Arbeite flexibel von zu Hause aus. Kombiniere dein technisches Verständnis und Fehleranalyse-Talent in Software-QA oder technischem Kundensupport.
+            <div>
+              <h4 class="text-lg font-bold text-slate-900" data-i18n="opt3Title">Remote-Stellen für QA / Kundensupport</h4>
+              <p class="text-xs font-medium text-indigo-700 mt-1" data-i18n="opt3Sub">Deine 15 Jahre QA-Wissen direkt von zu Hause nutzen</p>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="opt3Desc">
+              Verbinde deine tiefe Erfahrung im Fehlermanagement und Testen mit moderner Kundenbetreuung – komplett ortsunabhängig im Homeoffice.
             </p>
 
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5" data-i18n="opt3_roles_label">Gefragte Remote-Rollen:</p>
-            <ul class="space-y-2.5 text-sm text-slate-700 mb-5">
-              <li class="flex items-start gap-2">
-                <span class="text-indigo-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>QA Tester / Software Quality Analyst:</strong> Manuelles Testing, Bug-Reporting (Jira) &amp; Testfälle.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-indigo-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Technical Customer Support (1st/2nd Level):</strong> Fehleranalyse für SaaS- &amp; App-Kunden.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-indigo-600 font-bold mt-0.5">&#10003;</span>
-                <span><strong>Customer Operations &amp; Onboarding:</strong> Kundenbetreuung, Dokumentation &amp; Ticket-Systeme.</span>
-              </li>
-            </ul>
+            <div class="space-y-2 pt-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="opt3RolesLabel">PASSENDE REMOTE-ROLLEN:</p>
+              <ul class="text-xs text-slate-700 space-y-2">
+                <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>QA Specialist / Manual &amp; Functional Tester (Remote):</strong> Web- &amp; App-Qualitätssicherung</span></li>
+                <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Technical Customer Support / 2nd-Level Support:</strong> Fehleranalyse &amp; Ticket-Klärung</span></li>
+                <li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">✓</span><span><strong>Customer Success &amp; Onboarding Specialist:</strong> Strukturierte Begleitung von Software-Kunden</span></li>
+              </ul>
+            </div>
 
-            <!-- Risiko- & Chancen-Check -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 mb-5 text-xs space-y-1">
-              <div class="flex items-center justify-between font-semibold text-slate-800">
-                <span data-i18n="risk_label">Zukunfts- &amp; Risiko-Check:</span>
-                <span class="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">Hohe Flexibilität</span>
+            <!-- Zukunfts- & Risiko-Check -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+              <div class="flex justify-between font-semibold text-slate-800">
+                <span data-i18n="riskTitle">🛡️ Zukunfts- &amp; Risiko-Check</span>
+                <span class="text-amber-700 font-bold" data-i18n="opt3RiskBadge">Mittlerer Wettbewerb</span>
               </div>
-              <p class="text-slate-600">Deutschlandweite Auswahl ohne Pendeln. Englisch-Grundkenntnisse &amp; Jira/Ticket-Erfahrung erhöhen die Trefferquote stark.</p>
+              <p class="text-slate-600" data-i18n="opt3RiskDesc">Viele Bewerber auf Remote-Stellen – deine 15 Jahre QA heben dich aber deutlich von Quereinsteigern ab.</p>
             </div>
           </div>
 
-          <button
-            onclick="openDirectionPage('remote_qa_support')"
-            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <span data-i18n="opt3_cta">Remote QA &amp; Support Live-Stellen öffnen</span>
-            <span>&rarr;</span>
+          <button type="button" onclick="openDirection(3)"
+            class="mt-6 w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span data-i18n="opt3Btn">Live Remote-Jobs &amp; Kurse öffnen</span> →
           </button>
         </article>
-
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- SCREEN 3: WEITERBILDUNG, SPRACHE & ECHTE LIVE-JOBSUCHE     -->
-    <!-- ========================================================= -->
+    <!-- ==================== SCREEN 3: DETAIL-ANSICHT (WEITERBILDUNG, SPRACHE & LIVE-JOBS) ==================== -->
     <section id="screen-3" class="hidden space-y-6">
-      <!-- Top Bar mit Zurück & Richtungs-Tabs -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <button onclick="goToScreen(2)" class="text-sm font-semibold text-slate-600 hover:text-blue-600 flex items-center gap-1.5">
-          <span>&larr;</span>
-          <span data-i18n="s3_back">Zurück zu den 3 Richtungen</span>
-        </button>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="tab-ausbildung2027" onclick="openDirectionPage('ausbildung2027')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
-            1. Ausbildung 2027 (Region)
+      <!-- Top Bar mit Richtungs-Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="goToStep(2)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            ← <span data-i18n="backToDirections">Alle 3 Richtungen</span>
           </button>
-          <button id="tab-lokal_nah" onclick="openDirectionPage('lokal_nah')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+          <div>
+            <span id="dir-badge" class="text-xs font-bold text-blue-700 uppercase tracking-wider">Option 1</span>
+            <h2 id="dir-title" class="text-lg sm:text-xl font-bold text-slate-900">Ausbildung 2027 (Falkensee, Dallgow &amp; Spandau)</h2>
+          </div>
+        </div>
+
+        <!-- Tab-Wechsler zwischen Option 1, 2, 3 -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="tab-dir-1" onclick="openDirection(1)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+            1. Ausbildung 2027
+          </button>
+          <button type="button" id="tab-dir-2" onclick="openDirection(2)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
             2. Büro / Havelpark / Karls
           </button>
-          <button id="tab-remote_qa_support" onclick="openDirectionPage('remote_qa_support')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+          <button type="button" id="tab-dir-3" onclick="openDirection(3)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
             3. Remote QA / Support
           </button>
         </div>
       </div>
 
-      <!-- Aktiver Richtungs-Banner -->
-      <div id="s3-header-card" class="rounded-2xl p-6 text-white bg-gradient-to-r from-blue-600 to-teal-600 shadow-sm">
-        <span id="s3-badge" class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full mb-2">Option 1</span>
-        <h1 id="s3-title" class="text-2xl font-bold">Ausbildung 2027 (Falkensee, Dallgow, Spandau)</h1>
-        <p id="s3-desc" class="text-sm text-white/90 mt-1 max-w-3xl"></p>
-      </div>
-
-      <!-- 2 Hauptbereiche: Links Weiterbildung & Sprach-Check | Rechts ECHTE LIVE-JOBSUCHE -->
+      <!-- Zwei-Spalten-Arbeitsbereich: Links Weiterbildung & Sprache | Rechts Live-Stellensuche -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- FELD 1 (5 Spalten): WEITERBILDUNG & SPRACH-EVALUATION -->
+        <!-- LINKE SPALTE (5 Spalten): Weiterbildung & Sprach-Evaluation -->
         <div class="lg:col-span-5 space-y-6">
-          <!-- Weiterbildung / Vorbereitung -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">1</span>
-                <span data-i18n="s3_edu_title">Vorbereitung &amp; Weiterbildung</span>
-              </h2>
-              <span id="saved-courses-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 gemerkt</span>
+          <!-- 1. Weiterbildungsmöglichkeiten mit Merkliste & Förderhinweisen -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span>📚</span>
+                <span data-i18n="trainingHeading">1. Weiterbildungsmöglichkeiten</span>
+              </h3>
+              <span id="saved-courses-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">0 gemerkt</span>
             </div>
+            <p class="text-xs text-slate-500" data-i18n="trainingSub">
+              Passende Kurse, Zertifikate und Vorbereitungsschritte (inkl. Förderhinweisen wie Bildungsgutschein / AZAV).
+            </p>
             <div id="courses-list" class="space-y-3"></div>
           </div>
 
-          <!-- Sprach-Evaluation & Sprachkurse -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-            <h2 class="text-base font-bold text-slate-900 mb-1" data-i18n="s3_lang_title">Sprach-Evaluation &amp; Berufssprachkurse</h2>
-            <p class="text-xs text-slate-500 mb-4" data-i18n="s3_lang_sub">Prüfe dein Niveau für regionale Betriebe (Deutsch) oder Remote-Tech-Teams (Englisch).</p>
-
-            <div class="grid grid-cols-2 gap-3 mb-4">
+          <!-- 2. Sprach-Evaluation & Sprachkurse (A2–C1 + KURSNET) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>🗣️</span>
+              <span data-i18n="langEvalHeading">Sprach-Evaluation &amp; Sprachkurse</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Deutsch-Niveau</label>
-                <select id="level-de" onchange="evaluateLanguages()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+                <label for="de-level" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="deLevelLabel">Deutsch-Niveau</label>
+                <select id="de-level" onchange="evaluateLanguages()" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-medium bg-slate-50">
+                  <option value="A2">A2 (Grundlagen)</option>
                   <option value="B1">B1 (Alltag)</option>
                   <option value="B2" selected>B2 (Berufssicher)</option>
-                  <option value="C1">C1 (Verhandlungssicher)</option>
-                  <option value="Muttersprache">Muttersprache</option>
+                  <option value="C1">C1 / Muttersprache</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Englisch-Niveau</label>
-                <select id="level-en" onchange="evaluateLanguages()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
-                  <option value="A2">A2 (Grundlagen)</option>
-                  <option value="B1" selected>B1 (Technisches Lesen)</option>
+                <label for="en-level" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="enLevelLabel">Englisch-Niveau</label>
+                <select id="en-level" onchange="evaluateLanguages()" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-medium bg-slate-50">
+                  <option value="A2">A2 (Basis)</option>
+                  <option value="B1" selected>B1 (Technisch lesen)</option>
                   <option value="B2">B2 (Fließend im Team)</option>
                   <option value="C1">C1 (Verhandlungssicher)</option>
                 </select>
               </div>
             </div>
-
-            <div id="language-eval-result" class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs text-slate-700 leading-relaxed"></div>
+            <div id="lang-eval-result" class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs text-slate-700 leading-relaxed"></div>
+            <div id="lang-courses-list" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- FELD 2 (7 Spalten): ECHTE LIVE-JOBSUCHMASCHINE -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-bold">2</span>
-              <span data-i18n="s3_jobs_title">Live-Stellensuche &amp; Direkt-Portale</span>
-            </h2>
-            <span id="live-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Live-Verbindung aktiv</span>
-            </span>
-          </div>
-
-          <!-- Such- & Filterleiste -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="sm:col-span-6">
-              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Stichwort / Beruf</label>
-              <input
-                type="text"
-                id="job-search-input"
-                oninput="filterAndRenderJobs()"
-                placeholder="z. B. Fachinformatiker, Büro, QA, Support..."
-                class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Region / Modus</label>
-              <select id="job-location-filter" onchange="filterAndRenderJobs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="all">Alle passenden Orte</option>
-                <option value="Falkensee">Falkensee (14612)</option>
-                <option value="Dallgow">Dallgow-Döberitz / Havelpark</option>
-                <option value="Elstal">Elstal / Karls Erlebnis-Dorf</option>
-                <option value="Spandau">Berlin-Spandau</option>
-                <option value="Remote">Remote / Homeoffice</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2 flex items-end">
-              <button
-                onclick="fetchLiveJobs(true)"
-                class="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition"
-                title="Live-Stellen neu abrufen"
-              >
-                Live-Sync
+        <!-- RECHTE SPALTE (7 Spalten): Echte Live-Stellensuche -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span>🔎</span>
+                  <span data-i18n="jobsHeading">2. Live-Stellensuche &amp; Regionale Portale</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5" data-i18n="jobsSub">
+                  Echte Live-Anbindung an offene Stellen-APIs (Remotive &amp; Arbeitnow) + vorausgefüllte 1-Klick-Portale.
+                </p>
+              </div>
+              <button type="button" onclick="fetchLiveJobs(true)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition">
+                <span>🔄</span>
+                <span data-i18n="refreshLiveBtn">Live-Feed aktualisieren</span>
               </button>
             </div>
-          </div>
 
-          <!-- ECHTE LIVE-SUCHLINKS ZU DEUTSCHEN JOBPORTALEN (IMMER AKTUELL & VORAUSGEFÜLLT) -->
-          <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-4">
-            <p class="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2">
-              Direkte Live-Abfrage in den offiziellen Stellenbörsen (vorausgefüllt):
-            </p>
-            <div id="live-portal-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <!-- Live-Trefferliste (aus echter API + regionalem Abgleich) -->
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <p id="jobs-result-summary" class="text-xs font-semibold text-slate-500">Lade Live-Stellenangebote...</p>
-              <span class="text-[11px] text-slate-400">Sortiert nach CV-Match</span>
+            <!-- Suchfeld & Ortsfilter -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="job-keyword" type="text" placeholder="Suchbegriff (z. B. QA, Büro, Support, Ausbildung)..."
+                oninput="renderFilteredLiveJobs()"
+                class="sm:col-span-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
+              <select id="job-region-filter" onchange="renderFilteredLiveJobs()"
+                class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-slate-50 focus:bg-white">
+                <option value="all">Alle Orte (Region &amp; Remote)</option>
+                <option value="region">Falkensee / Dallgow / Spandau</option>
+                <option value="karls">Havelpark / Karls Elstal</option>
+                <option value="remote">100 % Remote / Homeoffice</option>
+              </select>
             </div>
-            <div id="jobs-list-container" class="space-y-3"></div>
+
+            <!-- Vorausgefüllte 1-Klick-Live-Direktlinks -->
+            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-900">⚡ Direkte 1-Klick-Live-Suche in den Stellenbörsen</span>
+                <span class="text-[11px] text-emerald-700 font-semibold">● Tagesaktuell vorausgefüllt</span>
+              </div>
+              <div id="live-portal-links" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Live-API Feed Ergebnisse -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="live-feed-status" class="text-xs font-semibold text-slate-500">Verbinde mit Live-Stellenbörsen...</span>
+                <span class="text-[11px] text-slate-400">Sortiert nach Profil-Match</span>
+              </div>
+              <div id="live-jobs-container" class="space-y-3"></div>
+            </div>
           </div>
         </div>
 
@@ -554,371 +504,223 @@
 
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    CareerCompass – IT &amp; QA Edition • Regionaler Fokus: Falkensee, Dallgow-Döberitz, Elstal &amp; Berlin-Spandau + Remote
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      CareerCompass – IT &amp; QA Edition • Regionaler Fokus: Falkensee, Dallgow-Döberitz, Elstal &amp; Berlin-Spandau + Remote
+    </div>
   </footer>
 
   <script>
-    // =========================================================================
-    // 1. APP STATE & TRANSLATIONS (DE / EN / RO)
-    // =========================================================================
-    const appState = {
-      lang: 'de',
-      userName: '',
-      cvText: '',
-      skills: [],
-      analyzed: false,
-      currentDirection: 'ausbildung2027',
-      savedCourses: new Set(),
-      liveApiJobs: [],
-      isFetchingLive: false
-    };
+    // ==================== STATE ====================
+    let currentLang = 'de';
+    let currentStep = 1;
+    let currentDirection = 1;
+    let savedCourses = new Set();
+    let liveApiJobs = [];
+    let isFetchingJobs = false;
 
+    // ==================== MEHRSPRACHIGKEIT (DE / EN / RO) ====================
     const i18n = {
       de: {
-        step1: 'Lebenslauf',
-        step2: 'Richtungen',
-        step3: 'Weiterbildung & Live-Jobs',
-        s1_subtitle: 'Gib deinen Namen und deinen aktuellen Lebenslauf ein. Wir analysieren deine IT/QA-Stärken und zeigen dir drei maßgeschneiderte Karrierewege auf.',
-        s1_name_label: 'Wie heißt du?',
-        s1_cv_label: 'Dein Lebenslauf oder Skill-Profil',
-        s1_sample_btn: 'Beispiel-Lebenslauf (QA Tester) laden',
-        s1_upload_link: 'Datei hochladen',
-        s1_upload_rest: ' oder per Drag & Drop ablegen (TXT, PDF)',
-        s1_submit_btn: 'Lebenslauf analysieren & Richtungen entdecken',
-        s1_privacy: 'Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.',
-        loading_title: 'Dein IT/QA-Profil wird analysiert...',
-        loading_desc: 'Wir gleichen deine Stärken mit Ausbildung 2027, lokalen Stellen (Havelpark/Karls/Büro) und Remote-QA-Jobs ab.',
-        s2_profile_tag: 'Profil-Analyse abgeschlossen',
-        s2_edit_cv: 'Lebenslauf anpassen',
-        s2_skills_label: 'Erkannte Kernkompetenzen aus deinem Lebenslauf:',
-        s2_heading: 'Drei empfohlene Richtungen für deine Zukunft',
-        s2_subheading: 'Klicke auf eine Richtung, um passende Vorbereitungskurse und echte Live-Stellenangebote zu öffnen.',
-        risk_label: 'Zukunfts- & Risiko-Check:',
-        opt1_badge: 'Option 1 • Start 2027 • Region',
-        opt1_title: 'Ausbildung 2027 (Falkensee, Dallgow, Spandau)',
-        opt1_cta: 'Ausbildung 2027 & Live-Plätze öffnen',
-        opt2_badge: 'Option 2 • Direkt vor Ort',
-        opt2_title: 'Jobs in der Nähe (Büro / Havelpark / Karls)',
-        opt2_cta: 'Lokale Jobs (Büro/Havelpark/Karls) öffnen',
-        opt3_badge: 'Option 3 • 100% Homeoffice',
-        opt3_title: 'Remote-Stellen für QA / Kundensupport',
-        opt3_cta: 'Remote QA & Support Live-Stellen öffnen',
-        s3_back: 'Zurück zu den 3 Richtungen',
-        s3_edu_title: 'Vorbereitung & Weiterbildung',
-        s3_lang_title: 'Sprach-Evaluation & Berufssprachkurse',
-        s3_lang_sub: 'Prüfe dein Niveau für regionale Betriebe (Deutsch) oder Remote-Tech-Teams (Englisch).',
-        s3_jobs_title: 'Live-Stellensuche & Direkt-Portale'
+        step1Nav: 'Lebenslauf',
+        step2Nav: 'Richtungen',
+        step3Nav: 'Weiterbildung & Live-Jobs',
+        chooseLangLabel: 'Sprache wählen:',
+        heroSubtitle: 'Gib deinen Namen und deinen aktuellen Lebenslauf ein. Wir analysieren deine IT/QA-Stärken und zeigen dir drei maßgeschneiderte Karrierewege auf.',
+        nameLabel: 'Wie heißt du?',
+        cvLabel: 'Dein Lebenslauf oder Skill-Profil',
+        sampleBtn: 'Beispiel-Lebenslauf (15 Jahre QA) laden',
+        uploadAction: '☁️ Datei hochladen',
+        uploadHint: 'oder per Drag & Drop ablegen (TXT, PDF)',
+        analyzeBtn: 'Lebenslauf analysieren & Richtungen entdecken',
+        privacyNote: 'Deine Daten werden lokal im Browser verarbeitet und nicht dauerhaft gespeichert.',
+        loadingTitle: 'Dein IT/QA-Profil wird analysiert...',
+        loadingDesc: 'Wir verbinden deine 15 Jahre QA-Fundament mit Ausbildung 2027, lokalen Stellen (Büro/Havelpark/Karls) und Remote-QA-Jobs.',
+        profileBadge: 'Dein Kompetenz-Fundament',
+        qaBadge: '15 Jahre QA-Erfahrung als Superkraft',
+        editCvBtn: 'Lebenslauf anpassen',
+        skillsLabel: 'Erkannte Kernkompetenzen aus deinem Profil:',
+        directionsHeading: 'Drei empfohlene Richtungen für deine Zukunft',
+        directionsSubheading: 'Wähle einen Weg aus, um passende Weiterbildungen, Sprachkurse und echte Live-Stellenangebote zu öffnen.',
+        riskTitle: '🛡️ Zukunfts- & Risiko-Check',
+        opt1Tag: 'Option 1 • Neustart 2027',
+        opt1Title: 'Ausbildung 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Passend zu deinem Profil & mit deinem QA-Fundament',
+        opt1Desc: 'Starte 2027 eine fundierte Ausbildung direkt in deiner Region. Mit deiner Berufserfahrung punktest du bei Betrieben durch Zuverlässigkeit, Struktur und schnelles Verständnis.',
+        opt1RolesLabel: 'PASSENDE AUSBILDUNGSBERUFE 2027:',
+        opt1RiskBadge: 'Geringes Risiko',
+        opt1RiskDesc: 'IHK-Abschluss sichert langfristige Perspektive; Bewerbungsstart für 2027 läuft bereits ab Sommer/Herbst 2026.',
+        opt1Btn: 'Ausbildung 2027 & Live-Plätze öffnen',
+        opt2Tag: 'Option 2 • Direkt vor Ort',
+        opt2Title: 'Jobs in der Nähe (Büro / Havelpark / Karls)',
+        opt2Sub: 'Kurze Arbeitswege in Dallgow-Döberitz, Elstal & Umgebung',
+        opt2Desc: 'Nutze dein Organisationstalent, deine Genauigkeit und deinen ruhigen Überblick in lokalen Büro-, Verwaltungs- oder Service-Rollen ohne langes Pendeln nach Berlin-Mitte.',
+        opt2RolesLabel: 'LOKALE EINSATZBEREICHE:',
+        opt2RiskBadge: 'Sehr hohe Stabilität',
+        opt2RiskDesc: 'Starke regionale Arbeitgeber direkt vor der Haustür, minimaler Fahrtweg (10–20 Min.) und hohe Lebensqualität.',
+        opt2Btn: 'Lokale Jobs (Havelpark / Karls) öffnen',
+        opt3Tag: 'Option 3 • 100 % Homeoffice',
+        opt3Title: 'Remote-Stellen für QA / Kundensupport',
+        opt3Sub: 'Deine 15 Jahre QA-Wissen direkt von zu Hause nutzen',
+        opt3Desc: 'Verbinde deine tiefe Erfahrung im Fehlermanagement und Testen mit moderner Kundenbetreuung – komplett ortsunabhängig im Homeoffice.',
+        opt3RolesLabel: 'PASSENDE REMOTE-ROLLEN:',
+        opt3RiskBadge: 'Mittlerer Wettbewerb',
+        opt3RiskDesc: 'Viele Bewerber auf Remote-Stellen – deine 15 Jahre QA heben dich aber deutlich von Quereinsteigern ab.',
+        opt3Btn: 'Live Remote-Jobs & Kurse öffnen',
+        backToDirections: 'Alle 3 Richtungen',
+        trainingHeading: '1. Weiterbildungsmöglichkeiten',
+        trainingSub: 'Passende Kurse, Zertifikate und Vorbereitungsschritte (inkl. Förderhinweisen wie Bildungsgutschein / AZAV).',
+        langEvalHeading: 'Sprach-Evaluation & Sprachkurse',
+        deLevelLabel: 'Deutsch-Niveau',
+        enLevelLabel: 'Englisch-Niveau',
+        jobsHeading: '2. Live-Stellensuche & Regionale Portale',
+        jobsSub: 'Echte Live-Anbindung an offene Stellen-APIs (Remotive & Arbeitnow) + vorausgefüllte 1-Klick-Portale.',
+        refreshLiveBtn: 'Live-Feed aktualisieren'
       },
       en: {
-        step1: 'Resume / CV',
-        step2: 'Directions',
-        step3: 'Training & Live Jobs',
-        s1_subtitle: 'Enter your name and current CV. We analyze your IT/QA strengths and show you three tailored career paths.',
-        s1_name_label: 'What is your name?',
-        s1_cv_label: 'Your CV or Skill Profile',
-        s1_sample_btn: 'Load Sample CV (QA Tester)',
-        s1_upload_link: 'Upload file',
-        s1_upload_rest: ' or drag & drop here (TXT, PDF)',
-        s1_submit_btn: 'Analyze CV & Discover Paths',
-        s1_privacy: 'Your data is processed locally in your browser and never stored permanently.',
-        loading_title: 'Analyzing your IT/QA profile...',
-        loading_desc: 'Matching your skills with Apprenticeships 2027, local jobs (Havelpark/Karls/Office), and Remote QA/Support.',
-        s2_profile_tag: 'Profile analysis complete',
-        s2_edit_cv: 'Edit CV',
-        s2_skills_label: 'Detected core competencies from your CV:',
-        s2_heading: 'Three Recommended Directions for Your Future',
-        s2_subheading: 'Click a direction to open tailored preparation courses and live job listings.',
-        risk_label: 'Future & Risk Check:',
-        opt1_badge: 'Option 1 • Start 2027 • Local Region',
-        opt1_title: 'Apprenticeship 2027 (Falkensee, Dallgow, Spandau)',
-        opt1_cta: 'Open Apprenticeship 2027 & Live Spots',
-        opt2_badge: 'Option 2 • Nearby',
-        opt2_title: 'Nearby Jobs (Office / Havelpark / Karls)',
-        opt2_cta: 'Open Local Jobs (Office/Havelpark/Karls)',
-        opt3_badge: 'Option 3 • 100% Remote',
-        opt3_title: 'Remote Jobs for QA / Customer Support',
-        opt3_cta: 'Open Remote QA & Support Live Jobs',
-        s3_back: 'Back to the 3 Directions',
-        s3_edu_title: 'Preparation & Training',
-        s3_lang_title: 'Language Evaluation & Courses',
-        s3_lang_sub: 'Check your level for local companies (German) or remote tech teams (English).',
-        s3_jobs_title: 'Live Job Search & Direct Portals'
+        step1Nav: 'Resume',
+        step2Nav: 'Directions',
+        step3Nav: 'Training & Live Jobs',
+        chooseLangLabel: 'Select language:',
+        heroSubtitle: 'Enter your name and current resume. We analyze your IT/QA strengths and show you three tailored career paths.',
+        nameLabel: 'What is your name?',
+        cvLabel: 'Your Resume or Skill Profile',
+        sampleBtn: 'Load Sample Resume (15 Years QA)',
+        uploadAction: '☁️ Upload file',
+        uploadHint: 'or drag & drop here (TXT, PDF)',
+        analyzeBtn: 'Analyze Resume & Discover Directions',
+        privacyNote: 'Your data is processed locally in your browser and is not stored permanently.',
+        loadingTitle: 'Analyzing your IT/QA profile...',
+        loadingDesc: 'Connecting your 15-year QA foundation with 2027 apprenticeships, local jobs (Office/Havelpark/Karls), and remote QA roles.',
+        profileBadge: 'Your Core Competency Foundation',
+        qaBadge: '15 Years of QA Experience as Your Superpower',
+        editCvBtn: 'Edit Resume',
+        skillsLabel: 'Detected core competencies from your profile:',
+        directionsHeading: 'Three Recommended Paths for Your Future',
+        directionsSubheading: 'Select a direction to view matching training courses, language advice, and live job listings.',
+        riskTitle: '🛡️ Future & Risk Check',
+        opt1Tag: 'Option 1 • 2027 Start',
+        opt1Title: 'Apprenticeship 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Tailored to your profile & built on your QA foundation',
+        opt1Desc: 'Start a solid apprenticeship in 2027 right in your region. Your work experience gives you a major edge in reliability, structure, and process thinking.',
+        opt1RolesLabel: 'MATCHING 2027 APPRENTICESHIPS:',
+        opt1RiskBadge: 'Low Risk',
+        opt1RiskDesc: 'Certified chamber degree ensures long-term stability; applications for 2027 open starting summer/fall 2026.',
+        opt1Btn: 'Open 2027 Apprenticeships & Live Spots',
+        opt2Tag: 'Option 2 • Local Nearby',
+        opt2Title: 'Jobs Nearby (Office / Havelpark / Karls)',
+        opt2Sub: 'Short commutes in Dallgow-Döberitz, Elstal & surroundings',
+        opt2Desc: 'Apply your organizational talent, attention to detail, and calm overview in local office, administration, or customer roles close to home.',
+        opt2RolesLabel: 'LOCAL WORK AREAS:',
+        opt2RiskBadge: 'Very High Stability',
+        opt2RiskDesc: 'Strong regional employers right on your doorstep, minimal commute (10–20 min), and high work-life balance.',
+        opt2Btn: 'Open Local Jobs (Havelpark / Karls)',
+        opt3Tag: 'Option 3 • 100% Remote',
+        opt3Title: 'Remote Jobs for QA / Customer Support',
+        opt3Sub: 'Leverage your 15 years of QA expertise from home',
+        opt3Desc: 'Combine your deep background in bug tracking and testing with modern customer support – fully remote from your home office.',
+        opt3RolesLabel: 'MATCHING REMOTE ROLES:',
+        opt3RiskBadge: 'Moderate Competition',
+        opt3RiskDesc: 'Many applicants for remote roles – your 15 years in QA clearly set you apart from entry-level candidates.',
+        opt3Btn: 'Open Live Remote Jobs & Courses',
+        backToDirections: 'All 3 Directions',
+        trainingHeading: '1. Training & Preparation',
+        trainingSub: 'Relevant courses, certifications, and preparation steps (including funding options like Bildungsgutschein / AZAV).',
+        langEvalHeading: 'Language Evaluation & Courses',
+        deLevelLabel: 'German Level',
+        enLevelLabel: 'English Level',
+        jobsHeading: '2. Live Job Search & Regional Portals',
+        jobsSub: 'Real-time connection to open job APIs (Remotive & Arbeitnow) + pre-filled 1-click portals.',
+        refreshLiveBtn: 'Refresh Live Feed'
       },
       ro: {
-        step1: 'CV-ul tău',
-        step2: 'Direcții',
-        step3: 'Cursuri & Joburi Live',
-        s1_subtitle: 'Introdu numele și CV-ul tău actual. Analizăm punctele tale forte IT/QA și îți arătăm trei direcții potrivite.',
-        s1_name_label: 'Cum te numești?',
-        s1_cv_label: 'CV-ul tău sau profilul de competențe',
-        s1_sample_btn: 'Încarcă CV exemplu (QA Tester)',
-        s1_upload_link: 'Încarcă fișier',
-        s1_upload_rest: ' sau trage-l aici (TXT, PDF)',
-        s1_submit_btn: 'Analizează CV-ul și descoperă direcțiile',
-        s1_privacy: 'Datele tale sunt procesate local în browser și nu sunt salvate permanent.',
-        loading_title: 'Se analizează profilul tău IT/QA...',
-        loading_desc: 'Comparăm competențele tale cu Ausbildung 2027, joburi locale (Havelpark/Karls/Birou) și Remote QA.',
-        s2_profile_tag: 'Analiza profilului este gata',
-        s2_edit_cv: 'Modifică CV-ul',
-        s2_skills_label: 'Competențe cheie detectate din CV:',
-        s2_heading: 'Trei direcții recomandate pentru viitorul tău',
-        s2_subheading: 'Apasă pe o direcție pentru a deschide cursurile de pregătire și anunțurile live de angajare.',
-        risk_label: 'Analiză de viitor & risc:',
-        opt1_badge: 'Opțiunea 1 • Start 2027 • Regiune',
-        opt1_title: 'Ausbildung 2027 (Falkensee, Dallgow, Spandau)',
-        opt1_cta: 'Deschide Ausbildung 2027 & Locuri Live',
-        opt2_badge: 'Opțiunea 2 • În apropiere',
-        opt2_title: 'Joburi în apropiere (Birou / Havelpark / Karls)',
-        opt2_cta: 'Deschide Joburi Locale (Birou/Havelpark/Karls)',
-        opt3_badge: 'Opțiunea 3 • 100% Remote',
-        opt3_title: 'Joburi Remote pentru QA / Suport Clienți',
-        opt3_cta: 'Deschide Joburi Live Remote QA & Suport',
-        s3_back: 'Înapoi la cele 3 direcții',
-        s3_edu_title: 'Pregătire & Cursuri',
-        s3_lang_title: 'Evaluare Lingvistică & Cursuri',
-        s3_lang_sub: 'Verifică nivelul pentru firme locale (Germană) sau echipe remote (Engleză).',
-        s3_jobs_title: 'Căutare Joburi Live & Portaluri Directe'
+        step1Nav: 'CV-ul tău',
+        step2Nav: 'Direcții',
+        step3Nav: 'Cursuri & Joburi Live',
+        chooseLangLabel: 'Alege limba:',
+        heroSubtitle: 'Introdu numele și CV-ul tău actual. Analizăm punctele tale forte din IT/QA și îți arătăm trei direcții de carieră personalizate.',
+        nameLabel: 'Cum te numești?',
+        cvLabel: 'CV-ul tău sau profilul de competențe',
+        sampleBtn: 'Încarcă exemplu CV (15 ani QA)',
+        uploadAction: '☁️ Încarcă fișier',
+        uploadHint: 'sau trage fișierul aici (TXT, PDF)',
+        analyzeBtn: 'Analizează CV-ul & Descoperă Direcțiile',
+        privacyNote: 'Datele tale sunt procesate local în browser și nu sunt stocate permanent.',
+        loadingTitle: 'Se analizează profilul tău IT/QA...',
+        loadingDesc: 'Conectăm fundația ta de 15 ani în QA cu Ausbildung 2027, joburi locale (Birou/Havelpark/Karls) și roluri Remote QA.',
+        profileBadge: 'Fundația ta de competențe',
+        qaBadge: '15 ani de experiență QA – superputerea ta',
+        editCvBtn: 'Modifică CV-ul',
+        skillsLabel: 'Competențe cheie detectate din profilul tău:',
+        directionsHeading: 'Trei direcții recomandate pentru viitorul tău',
+        directionsSubheading: 'Alege o direcție pentru a vedea cursuri de pregătire, recomandări lingvistice și anunțuri live de angajare.',
+        riskTitle: '🛡️ Analiză de viitor & risc',
+        opt1Tag: 'Opțiunea 1 • Start 2027',
+        opt1Title: 'Ausbildung 2027 (Falkensee, Dallgow & Spandau)',
+        opt1Sub: 'Potrivit profilului tău & bazat pe experiența QA',
+        opt1Desc: 'Începe în 2027 o formare profesională chiar în regiunea ta. Experiența ta îți oferă un avantaj clar prin seriozitate, structură și gândire analitică.',
+        opt1RolesLabel: 'MESERII POTRIVITE PENTRU AUSBILDUNG 2027:',
+        opt1RiskBadge: 'Risc scăzut',
+        opt1RiskDesc: 'Diploma recunoscută IHK oferă stabilitate pe termen lung; înscrierile pentru 2027 încep din vara/toamna 2026.',
+        opt1Btn: 'Deschide Ausbildung 2027 & Locuri Live',
+        opt2Tag: 'Opțiunea 2 • Aproape de casă',
+        opt2Title: 'Joburi în apropiere (Birou / Havelpark / Karls)',
+        opt2Sub: 'Drum scurt în Dallgow-Döberitz, Elstal & împrejurimi',
+        opt2Desc: 'Folosește-ți talentul organizatoric, atenția la detalii și calmul în roluri locale de birou, administrație sau servicii clienți.',
+        opt2RolesLabel: 'DOMENII LOCALE POTRIVITE:',
+        opt2RiskBadge: 'Stabilitate foarte mare',
+        opt2RiskDesc: 'Angajatori regionali puternici aproape de casă, timp minim pe drum (10–20 min) și echilibru excelent.',
+        opt2Btn: 'Deschide Joburi Locale (Havelpark / Karls)',
+        opt3Tag: 'Opțiunea 3 • 100% Remote',
+        opt3Title: 'Joburi Remote pentru QA / Suport Clienți',
+        opt3Sub: 'Valorifică cei 15 ani de experiență QA de acasă',
+        opt3Desc: 'Combină experiența ta solidă în testare și gestionarea erorilor cu suportul tehnic pentru clienți – 100% remote.',
+        opt3RolesLabel: 'ROLURI REMOTE POTRIVITE:',
+        opt3RiskBadge: 'Competiție medie',
+        opt3RiskDesc: 'Mulți candidați aplică la joburi remote – însă cei 15 ani de QA te diferențiază clar față de începători.',
+        opt3Btn: 'Deschide Joburi Remote Live & Cursuri',
+        backToDirections: 'Toate cele 3 direcții',
+        trainingHeading: '1. Posibilități de formare & cursuri',
+        trainingSub: 'Cursuri relevante, certificări și pași de pregătire (inclusiv finanțare prin Bildungsgutschein / AZAV).',
+        langEvalHeading: 'Evaluare Lingvistică & Cursuri',
+        deLevelLabel: 'Nivel Germană',
+        enLevelLabel: 'Nivel Engleză',
+        jobsHeading: '2. Căutare Live Joburi & Portaluri Regionale',
+        jobsSub: 'Conectare live la API-uri de joburi (Remotive & Arbeitnow) + portaluri directe precompletate.',
+        refreshLiveBtn: 'Actualizează Live-Feed'
       }
     };
 
-    // =========================================================================
-    // 2. DIRECTION CONFIGURATIONS (COURSES, PORTALS & LOCAL CURATED MATCHES)
-    // =========================================================================
-    const directionConfigs = {
-      ausbildung2027: {
-        badge: 'Option 1 • Start 2027 • Falkensee, Dallgow & Spandau',
-        title: 'Ausbildung 2027 (Region Falkensee, Dallgow, Spandau)',
-        desc: 'Gezielte Ausbildungsplätze für 2027 im Havelland und Berlin-Spandau – passend zu deinem IT-/QA- und Organisationsprofil.',
-        defaultSearch: 'Ausbildung 2027 Fachinformatiker Büro',
-        defaultLocation: 'all',
-        courses: [
-          {
-            id: 'c-azubi-1',
-            title: 'Bewerbungstraining & Einstellungstest-Vorbereitung (IHK IT & Kaufmännisch)',
-            provider: 'IHK Potsdam / Agentur für Arbeit Nauen-Falkensee',
-            duration: '2 Wochen • Kostenfrei',
-            funding: 'Kostenlos über Berufsberatung'
-          },
-          {
-            id: 'c-azubi-2',
-            title: 'Grundlagen Programmierung, Datenbanken & Software-Testing',
-            provider: 'VHS Havelland (Falkensee) / Online',
-            duration: '6 Wochen • Berufsbegleitend',
-            funding: 'VHS-Ermäßigung möglich'
-          },
-          {
-            id: 'c-azubi-3',
-            title: 'MS Office, ERP & Digitale Büroprozesse (IHK-Zertifikat)',
-            provider: 'Bildungsträger Berlin-Spandau',
-            duration: '4 Wochen • Hybrid',
-            funding: 'AVGS / Bildungsgutschein'
-          }
-        ],
-        portals: [
-          {
-            name: 'Bundesagentur für Arbeit – Ausbildung 2027 (Falkensee +15 km)',
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=14612%20Falkensee&umkreis=15',
-            tag: 'Offiziell • Live'
-          },
-          {
-            name: 'Ausbildung.de – IT & Büro 2027 in Falkensee, Dallgow & Spandau',
-            url: 'https://www.ausbildung.de/suche/?search=Fachinformatiker%20B%C3%BCromanagement&location=Falkensee&radius=15',
-            tag: 'Top für 2027'
-          },
-          {
-            name: 'IHK Lehrstellenbörse – Havelland & Berlin-Spandau',
-            url: 'https://www.ihk-lehrstellenboerse.de/jobs/suche?query=Informatik+Kaufmann&location=Falkensee&radius=20',
-            tag: 'IHK-Betriebe'
-          },
-          {
-            name: 'Indeed – Ausbildung 2027 Spandau / Dallgow-Döberitz',
-            url: 'https://de.indeed.com/jobs?q=Ausbildung+2027+(Fachinformatiker+OR+B%C3%BCromanagement)&l=Dallgow-D%C3%B6beritz&radius=15',
-            tag: 'Live-Treffer'
-          }
-        ],
-        regionalBenchmarks: [
-          {
-            title: 'Ausbildung 2027: Fachinformatiker/in Anwendungsentwicklung & QA',
-            company: 'IT-Systemhaus & Software-Betrieb Berlin-Spandau',
-            location: 'Berlin-Spandau (15 Min. ab Falkensee/Dallgow)',
-            type: 'Ausbildung • Start 01.08. / 01.09.2027',
-            keywords: ['qa', 'testing', 'software', 'analyse', 'jira', 'bug', 'prozess'],
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Fachinformatiker%20Anwendungsentwicklung&wo=Berlin-Spandau&umkreis=10'
-          },
-          {
-            title: 'Ausbildung 2027: Kaufmann/-frau für Digitalisierungsmanagement',
-            company: 'Regionales Dienstleistungs- & Logistikunternehmen',
-            location: 'Falkensee (14612)',
-            type: 'Ausbildung • Start 2027',
-            keywords: ['prozess', 'dokumentation', 'it', 'daten', 'schnittstelle', 'analyse'],
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Digitalisierungsmanagement&wo=Falkensee&umkreis=15'
-          },
-          {
-            title: 'Ausbildung 2027: Kaufmann/-frau für Büromanagement',
-            company: 'Verwaltung & Handelsbetrieb Dallgow-Döberitz',
-            location: 'Dallgow-Döberitz (14624)',
-            type: 'Ausbildung • Start 2027',
-            keywords: ['organisation', 'kommunikation', 'dokumentation', 'qualität', 'büro'],
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=B%C3%BCromanagement&wo=Dallgow-D%C3%B6beritz&umkreis=10'
-          }
-        ]
-      },
+    function setLanguage(lang) {
+      currentLang = lang;
+      // Header Sprachbuttons aktualisieren
+      ['de', 'en', 'ro'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (btn) {
+          btn.className = l === lang
+            ? 'px-2.5 py-1 rounded-lg bg-white text-blue-600 shadow-sm font-bold'
+            : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 font-semibold';
+        }
+        const s1Btn = document.getElementById(`s1-lang-${l}`);
+        if (s1Btn) {
+          s1Btn.className = l === lang
+            ? 'px-2.5 py-0.5 rounded-full font-bold bg-blue-600 text-white'
+            : 'px-2.5 py-0.5 rounded-full font-medium text-slate-600 hover:bg-slate-100';
+        }
+      });
 
-      lokal_nah: {
-        badge: 'Option 2 • Direkte Nähe • Büro, Havelpark & Karls',
-        title: 'Jobs in der Nähe (Büro / Havelpark / Karls)',
-        desc: 'Sofort oder zeitnah startende Stellen in Dallgow-Döberitz, Elstal, Falkensee und Spandau mit minimalem Arbeitsweg.',
-        defaultSearch: 'Büro Verwaltung Kundenservice',
-        defaultLocation: 'all',
-        courses: [
-          {
-            id: 'c-lokal-1',
-            title: 'Moderne Büroorganisation, Excel-Analyse & ERP-Systeme',
-            provider: 'VHS Havelland / IHK-Weiterbildung',
-            duration: '4 Wochen • Teilzeit',
-            funding: 'Bildungsgutschein / Selbstzahler'
-          },
-          {
-            id: 'c-lokal-2',
-            title: 'Qualitäts- & Prozessmanagement im Handel, Tourismus & Service',
-            provider: 'TÜV / DEKRA Akademie Berlin-Brandenburg',
-            duration: '3 Wochen • Online/Präsenz',
-            funding: 'AZAV-gefördert'
-          },
-          {
-            id: 'c-lokal-3',
-            title: 'Kundenkommunikation, Beschwerdemanagement & Backoffice-Tools',
-            provider: 'Regionales Bildungszentrum Spandau',
-            duration: '2 Wochen • Kompakt',
-            funding: 'AVGS-Gutschein'
-          }
-        ],
-        portals: [
-          {
-            name: 'Karls Erlebnis-Dorf Elstal – Offizielle Karriere- & Jobseite (Live)',
-            url: 'https://www.karls.de/jobs/?location=Elstal',
-            tag: 'Direkt bei Karls'
-          },
-          {
-            name: 'Bundesagentur für Arbeit – Büro & Service in Dallgow / Havelpark',
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=B%C3%BCro%20Verwaltung%20Kundenservice&wo=14624%20Dallgow-D%C3%B6beritz&umkreis=10',
-            tag: 'Havelpark & Umgebung'
-          },
-          {
-            name: 'Indeed – Jobs im Havelpark Dallgow & Elstal (Live)',
-            url: 'https://de.indeed.com/jobs?q=Havelpark+OR+B%C3%BCro+OR+Karls&l=Dallgow-D%C3%B6beritz&radius=10',
-            tag: '10 km Umkreis'
-          },
-          {
-            name: 'StepStone – Büro & Administration in Falkensee & Berlin-Spandau',
-            url: 'https://www.stepstone.de/jobs/b%C3%BCro-verwaltung/in-falkensee?radius=15',
-            tag: 'Büro-Stellen'
-          }
-        ],
-        regionalBenchmarks: [
-          {
-            title: 'Mitarbeiter/in Verwaltung, Backoffice & Gästeservice / Qualität',
-            company: 'Karls Erlebnis-Dorf Elstal',
-            location: 'Elstal (Wustermark – 8 Min. ab Dallgow)',
-            type: 'Vollzeit / Teilzeit • Direkt vor Ort',
-            keywords: ['qualität', 'prozess', 'organisation', 'kommunikation', 'dokumentation', 'team'],
-            url: 'https://www.karls.de/jobs/?location=Elstal'
-          },
-          {
-            title: 'Bürokaufmann/-frau / Kundenservice & Filialorganisation',
-            company: 'Einzelhandels- & Dienstleistungsstandorte Havelpark',
-            location: 'Dallgow-Döberitz (Havelpark)',
-            type: 'Vollzeit / Teilzeit',
-            keywords: ['organisation', 'daten', 'kommunikation', 'kunden', 'qualität'],
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Havelpark&wo=Dallgow-D%C3%B6beritz&umkreis=5'
-          },
-          {
-            title: 'Sachbearbeiter/in Datenerfassung, Prozessprüfung & Assistenz',
-            company: 'Mittelständisches Unternehmen Falkensee / Spandau',
-            location: 'Falkensee / Berlin-Spandau',
-            type: 'Vollzeit • Hybrid-Option',
-            keywords: ['daten', 'analyse', 'dokumentation', 'büro', 'excel', 'prozess'],
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Sachbearbeiter%20B%C3%BCro&wo=Falkensee&umkreis=10'
-          }
-        ]
-      },
+      const dict = i18n[lang] || i18n.de;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
 
-      remote_qa_support: {
-        badge: 'Option 3 • 100% Remote / Homeoffice',
-        title: 'Remote-Stellen für QA / Kundensupport',
-        desc: 'Deutschlandweite Homeoffice-Positionen im Bereich Software Quality Assurance, Testing und technischer Kundensupport.',
-        defaultSearch: 'QA Support',
-        defaultLocation: 'Remote',
-        courses: [
-          {
-            id: 'c-rem-1',
-            title: 'ISTQB Certified Tester Foundation Level (CTFL 4.0) + Jira Praxis',
-            provider: 'ASQF / GTB zertifizierte Akademie (100% Online)',
-            duration: '4 Wochen • Remote Live-Kurs',
-            funding: '100% Bildungsgutschein (AZAV)'
-          },
-          {
-            id: 'c-rem-2',
-            title: 'Technical Customer Support & SaaS Ticket-Workflows (Zendesk / Jira)',
-            provider: 'Digital Career Institute / Online-Akademie',
-            duration: '4 Wochen • Berufsbegleitend',
-            funding: 'AZAV-förderfähig'
-          },
-          {
-            id: 'c-rem-3',
-            title: 'Testautomatisierung Einstieg: Playwright & API-Testing mit Postman',
-            provider: 'Udemy / Coursera / Tech-Bootcamp',
-            duration: '3 Wochen • Selbstlerntempo',
-            funding: 'Günstiger Online-Kurs'
-          }
-        ],
-        portals: [
-          {
-            name: 'Bundesagentur für Arbeit – Remote QA & Kundensupport (Homeoffice)',
-            url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=QA%20Tester%20Kundensupport%20Homeoffice&arbeitszeit=ho',
-            tag: 'Homeoffice-Filter'
-          },
-          {
-            name: 'StepStone – Remote QA Tester & Technical Support (Deutschland)',
-            url: 'https://www.stepstone.de/jobs/qa-tester-kundensupport/in-home-office',
-            tag: '100% Remote'
-          },
-          {
-            name: 'Indeed – Remote Software Tester / Customer Support (DE)',
-            url: 'https://de.indeed.com/jobs?q=(QA+Tester+OR+Software+Tester+OR+Technical+Support)&l=Remote',
-            tag: 'Live-Stellen'
-          },
-          {
-            name: 'WeAreDevelopers / LinkedIn – Remote QA & Support Jobs',
-            url: 'https://www.linkedin.com/jobs/search/?keywords=QA%20Tester%20OR%20Customer%20Support&location=Germany&f_WT=2',
-            tag: 'Tech-Unternehmen'
-          }
-        ],
-        regionalBenchmarks: [
-          {
-            title: 'Remote Junior QA Tester / Software Quality Assurance (m/w/d)',
-            company: 'Deutsches SaaS- & E-Commerce-Unternehmen',
-            location: '100% Remote (Deutschlandweit)',
-            type: 'Vollzeit / Teilzeit • Homeoffice',
-            keywords: ['qa', 'testing', 'jira', 'bug', 'testfälle', 'analyse', 'qualität'],
-            url: 'https://www.stepstone.de/jobs/qa-tester/in-home-office'
-          },
-          {
-            title: 'Technical Customer Support Specialist (1st / 2nd Level) (m/w/d)',
-            company: 'Cloud- & Software-Plattform',
-            location: 'Remote / Homeoffice',
-            type: 'Vollzeit • Remote-Equipment inklusive',
-            keywords: ['support', 'kunden', 'kommunikation', 'jira', 'analyse', 'troubleshooting'],
-            url: 'https://de.indeed.com/jobs?q=Technical+Customer+Support&l=Remote'
-          }
-        ]
-      }
-    };
+      if (currentStep === 2) renderAnalysisScreen();
+      if (currentStep === 3) openDirection(currentDirection);
+    }
 
-    // =========================================================================
-    // 3. NOTIFICATION & NAVIGATION HELPERS
-    // =========================================================================
+    // ==================== BENACHRICHTIGUNGEN ====================
     function showNotification(msg) {
       const banner = document.getElementById('notification-banner');
       const text = document.getElementById('notification-text');
@@ -934,506 +736,589 @@
       if (banner) banner.classList.add('hidden');
     }
 
-    function setLanguage(lang) {
-      appState.lang = lang;
-      ['de', 'en', 'ro'].forEach(code => {
-        const btn = document.getElementById(`lang-${code}`);
-        if (!btn) return;
-        if (code === lang) {
-          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-sm';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
-        }
-      });
-
-      const dict = i18n[lang] || i18n.de;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) {
-          el.textContent = dict[key];
-        }
-      });
-
-      if (appState.analyzed) {
-        updateGreeting();
-        evaluateLanguages();
+    // ==================== NAVIGATION ====================
+    function goToStep(step) {
+      if (step > 1 && !document.getElementById('cv-text').value.trim()) {
+        showNotification('Bitte gib zuerst deinen Lebenslauf ein oder lade ein Beispiel.');
+        return;
       }
-    }
-
-    function goToScreen(num) {
-      ['screen-1', 'screen-loading', 'screen-2', 'screen-3'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
-
-      const target = document.getElementById(`screen-${num}`);
-      if (target) target.classList.remove('hidden');
-
-      // Update Stepper UI
-      [1, 2, 3].forEach(step => {
-        const btn = document.getElementById(`step-btn-${step}`);
-        const badge = document.getElementById(`step-badge-${step}`);
-        if (!btn || !badge) return;
-
-        if (step === num) {
-          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-blue-600 font-semibold';
-          badge.className = 'w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center';
-        } else if (step < num || appState.analyzed) {
-          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-teal-700 font-medium cursor-pointer';
-          badge.className = 'w-5 h-5 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center';
+      currentStep = step;
+      document.getElementById('screen-loading').classList.add('hidden');
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== step);
+        const nav = document.getElementById(`nav-step-${s}`);
+        const badge = document.getElementById(`badge-step-${s}`);
+        if (s === step) {
+          nav.className = 'flex items-center gap-1.5 font-semibold text-blue-700 px-2 py-1 rounded-lg';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center';
+        } else if (s < step) {
+          nav.className = 'flex items-center gap-1.5 font-medium text-teal-700 px-2 py-1 rounded-lg cursor-pointer';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center';
         } else {
-          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-400 cursor-not-allowed';
-          badge.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center';
+          nav.className = 'flex items-center gap-1.5 font-medium text-slate-400 px-2 py-1 rounded-lg';
+          badge.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center justify-center';
         }
       });
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // 4. SCREEN 1: SAMPLE CV, FILE UPLOAD & ANALYSIS
-    // =========================================================================
-    function loadSampleCV() {
-      const nameInput = document.getElementById('user-name');
-      const cvInput = document.getElementById('user-cv');
-      if (!nameInput.value.trim()) {
-        nameInput.value = 'Alex Weber';
+    // ==================== ECHTER PDF- & TXT-PARSER (OHNE ROHCODE!) ====================
+    async function extractTextFromPDF(arrayBuffer) {
+      if (!window.pdfjsLib) {
+        throw new Error('PDF.js konnte nicht geladen werden.');
       }
-      cvInput.value = `Erfahrung im Bereich Software Quality Assurance (QA) & IT-Testing:
-- Erstellung und Durchführung strukturierter manueller Testfälle für Web- und Mobile-Applikationen
-- Fehleranalyse, Reproduktion von Bugs und saubere Dokumentation in Jira & Confluence
-- Enge Schnittstellen-Kommunikation zwischen Fachabteilung, Support und Entwicklung
-- Grundkenntnisse in SQL, API-Tests (Postman), HTML/CSS sowie ersten automatisierten UI-Checks
-- Hohes Qualitätsbewusstsein, strukturierte Prozessanalyse, Kundenorientierung und zuverlässige Arbeitsweise`;
-      showNotification('Beispiel-Lebenslauf (QA Tester) wurde geladen.');
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageStrings = textContent.items.map(item => item.str);
+        fullText += pageStrings.join(' ') + '\n\n';
+      }
+      return { text: fullText.trim(), numPages: pdf.numPages };
     }
 
-    function handleFileUpload(event) {
-      const file = event.target.files && event.target.files[0];
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const content = e.target.result || '';
-        // Einfache Text-Bereinigung falls PDF-Binärzeichen enthalten sind
-        const cleanText = String(content).replace(/[^\x20-\x7E\xA0-\xFF\n\r\t]/g, ' ').replace(/\s{3,}/g, ' ').trim();
-        if (cleanText.length > 30) {
-          document.getElementById('user-cv').value = cleanText.slice(0, 6000);
-          showNotification(`Datei "${file.name}" erfolgreich eingelesen.`);
+      await processUploadedFile(file);
+    }
+
+    async function processUploadedFile(file) {
+      const statusBox = document.getElementById('file-status-box');
+      const statusBadge = document.getElementById('file-status-badge');
+      const statusName = document.getElementById('file-status-name');
+      const statusMeta = document.getElementById('file-status-meta');
+      const cvTextarea = document.getElementById('cv-text');
+
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          showNotification('PDF wird sauber als Klartext ausgelesen...');
+          const buffer = await file.arrayBuffer();
+          const { text, numPages } = await extractTextFromPDF(buffer);
+
+          if (!text || text.length < 15) {
+            showNotification('Hinweis: Diese PDF scheint ein gescanntes Bild zu sein. Bitte füge deinen Text direkt ein.');
+            return;
+          }
+
+          cvTextarea.value = text;
+          statusBadge.textContent = 'PDF';
+          statusName.textContent = file.name;
+          statusMeta.textContent = `Erfolgreich ausgelesen (${numPages} ${numPages === 1 ? 'Seite' : 'Seiten'} Klartext) – bereit zur Analyse`;
+          statusBox.classList.remove('hidden');
+          showNotification(`PDF „${file.name}“ (${numPages} Seiten) sauber eingelesen!`);
         } else {
-          showNotification(`Datei "${file.name}" ausgewählt. Bitte prüfe oder ergänze den Text im Feld.`);
+          const text = await file.text();
+          // Schutz vor binärem PDF-Code in falsch benannten Dateien
+          if (text.startsWith('%PDF-') || text.includes('endobj')) {
+            showNotification('Bitte lade die Datei als echte .pdf hoch, damit sie sauber entpackt wird.');
+            return;
+          }
+          cvTextarea.value = text.trim();
+          statusBadge.textContent = 'TXT';
+          statusName.textContent = file.name;
+          statusMeta.textContent = 'Textdatei erfolgreich eingelesen – bereit zur Analyse';
+          statusBox.classList.remove('hidden');
+          showNotification(`Datei „${file.name}“ geladen!`);
         }
-      };
-      reader.readAsText(file);
-    }
-
-    function extractSkillsFromCV(cvText) {
-      const lower = cvText.toLowerCase();
-      const skillRules = [
-        { label: 'Qualitätsbewusstsein & Detailgenauigkeit', keys: ['qa', 'qualität', 'quality', 'detail', 'prüfung', 'test'] },
-        { label: 'Strukturierte Prozessanalyse', keys: ['prozess', 'analyse', 'strukturiert', 'ablauf', 'daten'] },
-        { label: 'Systematisches Test-Design & Bug-Reporting', keys: ['test', 'bug', 'jira', 'fehler', 'reproduktion'] },
-        { label: 'Technisches Systemverständnis (IT / Web)', keys: ['it', 'software', 'sql', 'api', 'html', 'system', 'web'] },
-        { label: 'Schnittstellen- & Kundenkommunikation', keys: ['kommunikation', 'support', 'kunden', 'team', 'schnittstelle', 'dokumentation'] },
-        { label: 'Organisation & Dokumentation', keys: ['dokumentation', 'confluence', 'büro', 'organisation', 'verwaltung'] }
-      ];
-
-      const detected = skillRules
-        .filter(rule => rule.keys.some(k => lower.includes(k)))
-        .map(rule => rule.label);
-
-      return detected.length >= 3
-        ? detected
-        : [
-            'Qualitätsbewusstsein & Detailgenauigkeit',
-            'Strukturierte Prozessanalyse',
-            'Technisches Systemverständnis',
-            'Schnittstellen- & Kundenkommunikation'
-          ];
-    }
-
-    function updateGreeting() {
-      const el = document.getElementById('s2-greeting');
-      if (!el) return;
-      const name = appState.userName || 'Gast';
-      if (appState.lang === 'en') {
-        el.textContent = `Hi ${name}! Here are your detected strengths & options`;
-      } else if (appState.lang === 'ro') {
-        el.textContent = `Salut ${name}! Iată punctele tale forte și opțiunile potrivite`;
-      } else {
-        el.textContent = `Hallo ${name}! Hier sind deine erkannten Stärken & Optionen`;
+      } catch (err) {
+        console.error(err);
+        showNotification('Fehler beim Lesen der PDF. Du kannst deinen Lebenslauf auch direkt per Kopieren & Einfügen eintragen.');
       }
     }
 
-    function startAnalysis() {
-      const nameVal = document.getElementById('user-name').value.trim();
-      const cvVal = document.getElementById('user-cv').value.trim();
+    function clearUploadedFile() {
+      document.getElementById('cv-file').value = '';
+      document.getElementById('file-status-box').classList.add('hidden');
+      document.getElementById('cv-text').value = '';
+    }
 
-      if (!nameVal) {
-        showNotification('Bitte gib zuerst deinen Namen ein.');
+    // Drag & Drop für Datei-Upload
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropZone.classList.add('border-blue-500', 'bg-blue-50/50');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+    });
+    dropZone.addEventListener('drop', async e => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-500', 'bg-blue-50/50');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        await processUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function loadSampleCV() {
+      if (!document.getElementById('user-name').value.trim()) {
+        document.getElementById('user-name').value = 'Oana Alina May';
+      }
+      document.getElementById('cv-text').value =
+`Senior Quality Assurance (QA) Specialist – 15 Jahre Berufserfahrung in Software-Testing, Qualitätssicherung & Prozessanalyse
+
+Kernkompetenzen:
+- 15 Jahre Erfahrung im manuellen und systematischen Software-Testing (Web, Mobile, Enterprise-Anwendungen)
+- Test-Design, Testfall-Erstellung, Regressionstests, exploratives Testing & Abnahmekriterien
+- Fehlermanagement & Dokumentation (Jira, Confluence, TestRail, Bugzilla)
+- Schnittstellen-Kommunikation zwischen Fachabteilung, Entwicklung, Produktmanagement und Kundensupport
+- Strukturierte Arbeitsweise, hohe Sorgfalt, ruhiges Arbeiten auch bei komplexen Abläufen
+- Sprachen: Deutsch, Englisch, Rumänisch`;
+      document.getElementById('file-status-box').classList.add('hidden');
+      showNotification('Beispiel-Lebenslauf (15 Jahre QA-Erfahrung) geladen!');
+    }
+
+    // ==================== SCREEN 2: ANALYSE & SKILL-ERKENNUNG ====================
+    function startAnalysis() {
+      const name = document.getElementById('user-name').value.trim();
+      const cv = document.getElementById('cv-text').value.trim();
+
+      if (!name) {
+        showNotification('Bitte gib deinen Namen ein.');
         document.getElementById('user-name').focus();
         return;
       }
-      if (cvVal.length < 15) {
-        showNotification('Bitte füge deinen Lebenslauf ein oder klicke auf „Beispiel-Lebenslauf laden“.');
-        document.getElementById('user-cv').focus();
+      if (!cv) {
+        showNotification('Bitte füge deinen Lebenslauf ein oder lade eine Datei hoch.');
+        document.getElementById('cv-text').focus();
+        return;
+      }
+      if (cv.startsWith('%PDF-') || cv.includes('endobj')) {
+        showNotification('Im Textfeld befindet sich noch binärer PDF-Code. Bitte lade die Datei neu hoch oder klicke auf X.');
         return;
       }
 
-      appState.userName = nameVal;
-      appState.cvText = cvVal;
-      appState.skills = extractSkillsFromCV(cvVal);
-      appState.analyzed = true;
-
-      goToScreen('loading');
+      document.getElementById('screen-1').classList.add('hidden');
+      document.getElementById('screen-loading').classList.remove('hidden');
 
       setTimeout(() => {
-        updateGreeting();
-        const container = document.getElementById('detected-skills-container');
-        container.innerHTML = appState.skills
-          .map(skill => `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-              ${skill}
-            </span>
-          `)
-          .join('');
-
-        goToScreen(2);
-      }, 650);
+        renderAnalysisScreen();
+        goToStep(2);
+      }, 500);
     }
 
-    // =========================================================================
-    // 5. SCREEN 3: DIRECTION VIEW, COURSES, LANGUAGE EVAL & LIVE JOB ENGINE
-    // =========================================================================
-    function openDirectionPage(directionKey) {
-      appState.currentDirection = directionKey;
-      const cfg = directionConfigs[directionKey];
-      if (!cfg) return;
+    function detectSkillsFromCV(cvText) {
+      const lower = cvText.toLowerCase();
+      const skillMap = [
+        { key: 'qa', label: '15+ Jahre QA- & Test-Fundament' },
+        { key: 'test', label: 'Systematisches Test-Design & Fehleranalyse' },
+        { key: 'jira', label: 'Ticket- & Dokumentations-Profi (Jira/Confluence)' },
+        { key: 'prozess', label: 'Strukturierte Prozessanalyse' },
+        { key: 'kommunikation', label: 'Schnittstellen- & Kundenkommunikation' },
+        { key: 'support', label: 'Kundenorientierung & Problemlösung' },
+        { key: 'detail', label: 'Qualitätsbewusstsein & Detailgenauigkeit' }
+      ];
 
-      // Update Tab Styling
-      ['ausbildung2027', 'lokal_nah', 'remote_qa_support'].forEach(key => {
-        const tab = document.getElementById(`tab-${key}`);
-        if (!tab) return;
-        if (key === directionKey) {
-          tab.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-blue-600 bg-blue-600 text-white shadow-sm';
+      const matched = skillMap.filter(s => lower.includes(s.key)).map(s => s.label);
+      if (matched.length < 4) {
+        return [
+          '15+ Jahre QA- & Qualitäts-Fundament',
+          'Qualitätsbewusstsein & Detailgenauigkeit',
+          'Strukturierte Prozessanalyse',
+          'Systematisches Test-Design',
+          'Schnittstellen- & Kundenkommunikation'
+        ];
+      }
+      return matched;
+    }
+
+    function renderAnalysisScreen() {
+      const name = document.getElementById('user-name').value.trim() || 'Dir';
+      const cv = document.getElementById('cv-text').value;
+
+      document.getElementById('analysis-greeting').textContent =
+        currentLang === 'en' ? `Welcome, ${name}! Your Career & Strength Analysis` :
+        currentLang === 'ro' ? `Bun venit, ${name}! Analiza profilului tău` :
+        `Hallo ${name}! Deine Stärken- & Richtungsanalyse`;
+
+      document.getElementById('qa-foundation-text').textContent =
+        currentLang === 'en'
+          ? 'Your 15 years of QA experience remain a core part of you – even when exploring a new path. Structure, precision, and calm problem-solving make you immediately valuable in all three directions.'
+          : currentLang === 'ro'
+          ? 'Cei 15 ani de experiență în QA rămân parte din tine – chiar și atunci când alegi o direcție nouă. Structura, atenția la detalii și rezolvarea calmă a problemelor te fac valoros în toate cele trei opțiuni.'
+          : 'Deine 15-jährige QA-Erfahrung bleibt ein fester Teil von dir – selbst wenn du dich beruflich neu ausrichtest. Struktur, Sorgfalt und ruhige Problemlösung machen dich in jeder dieser drei Optionen sofort wertvoll.';
+
+      const skills = detectSkillsFromCV(cv);
+      const container = document.getElementById('detected-skills');
+      container.innerHTML = skills.map(s =>
+        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>${s}
+        </span>`
+      ).join('');
+    }
+
+    // ==================== SCREEN 3: WEITERBILDUNG, SPRACHE & LIVE-STELLENSUCHE ====================
+    const directionData = {
+      1: {
+        badge: 'Option 1 • Region Falkensee, Dallgow & Spandau',
+        title: 'Ausbildung 2027 (passend zu deinem Profil)',
+        defaultFilter: 'region',
+        courses: [
+          {
+            id: 'c1-1',
+            title: 'Bewerbungs- & Profil-Werkstatt: 15 Jahre Praxis als Trumpf für Ausbildung 2027',
+            provider: 'IHK Potsdam / Agentur für Arbeit Nauen & Spandau',
+            duration: '2 Wochen • Kostenfreie Beratung',
+            funding: 'Kostenfrei über Berufsberatung',
+            desc: 'Übersetze deine bisherige Berufserfahrung überzeugend für Ausbildungsbetriebe in Falkensee, Dallgow-Döberitz und Spandau.'
+          },
+          {
+            id: 'c1-2',
+            title: 'Vorbereitungskurs IT- & Kaufmännische Grundlagen (MS Office, ERP, Prozesse)',
+            provider: 'VHS Havelland / Bildungsanbieter (AZAV)',
+            duration: '4 Wochen • Hybrid',
+            funding: 'Bildungsgutschein / AZAV möglich',
+            desc: 'Frischt kaufmännische Abläufe, Excel/Office und moderne digitale Büroprozesse vor Ausbildungsstart 2027 auf.'
+          },
+          {
+            id: 'c1-3',
+            title: 'Umschulung vs. Reguläre Ausbildung 2027 – Förder-Check',
+            provider: 'Bundesagentur für Arbeit (KURSNET)',
+            duration: 'Individueller Termin',
+            funding: '100 % Förderung möglich',
+            desc: 'Prüfe, ob neben der regulären Ausbildung 2027 auch eine verkürzte Umschulung mit voller Förderung infrage kommt.'
+          }
+        ],
+        portals: [
+          { label: 'Bundesagentur: Ausbildung 2027 Falkensee (+15 km)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4&was=Ausbildung%202027&wo=14612%20Falkensee&umkreis=15' },
+          { label: 'Ausbildung.de: Falkensee / Dallgow / Spandau', url: 'https://www.ausbildung.de/suche/?search=2027&where=Dallgow-D%C3%B6beritz' },
+          { label: 'IHK Lehrstellenbörse Brandenburg / Potsdam', url: 'https://www.ihk-lehrstellenboerse.de/jobs/suche?query=Informatik+Kaufmann&location=Falkensee&radius=20' },
+          { label: 'StepStone: Ausbildung 2027 Berlin-Spandau', url: 'https://www.stepstone.de/jobs/ausbildung-2027/in-berlin-spandau' },
+          { label: 'Indeed: Ausbildung 2027 Dallgow & Spandau', url: 'https://de.indeed.com/jobs?q=Ausbildung+2027&l=Dallgow-D%C3%B6beritz&radius=15' }
+        ]
+      },
+      2: {
+        badge: 'Option 2 • Direkt vor der Haustür',
+        title: 'Jobs in der Nähe: Büro / Havelpark / Karls Erlebnis-Dorf Elstal',
+        defaultFilter: 'karls',
+        courses: [
+          {
+            id: 'c2-1',
+            title: 'Büromanagement, Auftragsabwicklung & Moderne Office-Organisation',
+            provider: 'DEKRA / WBS Training (AZAV)',
+            duration: '4–8 Wochen • Online / Präsenz',
+            funding: '100 % Bildungsgutschein (AZAV)',
+            desc: 'Ideal für den direkten Einstieg in lokale Büros, im Havelpark Dallgow oder bei Karls Erlebnis-Dorf in Elstal.'
+          },
+          {
+            id: 'c2-2',
+            title: 'Qualitäts- & Prozessmanagement im Dienstleistungs- & Handelsumfeld',
+            provider: 'TÜV Akademie / IHK',
+            duration: '3 Wochen • Zertifikat',
+            funding: 'AVGS / Bildungsgutschein',
+            desc: 'Verbindet deine 15 Jahre QA-Blick mit Servicequalität, Reklamationsbearbeitung und Filial-/Betriebsabläufen.'
+          }
+        ],
+        portals: [
+          { label: 'Karriere bei Karls Erlebnis-Dorf (Elstal)', url: 'https://www.karls.de/jobs/?location=Elstal' },
+          { label: 'Bundesagentur: Jobs in Dallgow-Döberitz & Havelpark', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&wo=14624%20Dallgow-D%C3%B6beritz&umkreis=10' },
+          { label: 'Indeed: Büro, Havelpark & Karls Elstal', url: 'https://de.indeed.com/jobs?q=Havelpark+OR+B%C3%BCro+OR+Karls&l=Dallgow-D%C3%B6beritz&radius=10' },
+          { label: 'StepStone: Büro & Verwaltung Falkensee / Spandau', url: 'https://www.stepstone.de/jobs/b%C3%BCro-verwaltung/in-falkensee?radius=15' }
+        ]
+      },
+      3: {
+        badge: 'Option 3 • 100 % Homeoffice',
+        title: 'Remote-Stellen für QA / Kundensupport',
+        defaultFilter: 'remote',
+        courses: [
+          {
+            id: 'c3-1',
+            title: 'ISTQB Certified Tester Foundation Level (CTFL 4.0) – Auffrischung',
+            provider: 'ISTQB / GASQ (100 % Online)',
+            duration: '2–3 Wochen • International anerkannt',
+            funding: 'Bildungsgutschein (AZAV) möglich',
+            desc: 'Macht deine 15 Jahre praktische QA-Erfahrung auf dem Papier sofort für Remote-Recruiter sichtbar.'
+          },
+          {
+            id: 'c3-2',
+            title: 'Customer Success, Zendesk/Jira Service Management & Remote Support',
+            provider: 'Digital Career Institute / Coursera',
+            duration: '3 Wochen • Praxisnah',
+            funding: 'AZAV-förderfähig',
+            desc: 'Optimal, wenn du dein technisches Verständnis im 2nd-Level-Support oder Customer Operations einsetzen willst.'
+          }
+        ],
+        portals: [
+          { label: 'Bundesagentur: QA / Softwaretester (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=QA%20Tester&arbeitszeit=ho' },
+          { label: 'Bundesagentur: Kundensupport (Homeoffice)', url: 'https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=1&was=Kundensupport&arbeitszeit=ho' },
+          { label: 'StepStone: Remote QA & Customer Support', url: 'https://www.stepstone.de/jobs/qa-support/in-home-office' },
+          { label: 'Indeed: 100 % Remote QA / Support Deutschland', url: 'https://de.indeed.com/jobs?q=QA+OR+Kundensupport&l=Remote' }
+        ]
+      }
+    };
+
+    function openDirection(dirId) {
+      currentDirection = dirId;
+      const data = directionData[dirId];
+
+      // Tab-Wechsler Styling aktualisieren
+      [1, 2, 3].forEach(id => {
+        const tab = document.getElementById(`tab-dir-${id}`);
+        if (id === dirId) {
+          tab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm';
         } else {
-          tab.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100';
+          tab.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100';
         }
       });
 
-      // Header Banner
-      document.getElementById('s3-badge').textContent = cfg.badge;
-      document.getElementById('s3-title').textContent = cfg.title;
-      document.getElementById('s3-desc').textContent = cfg.desc;
+      document.getElementById('dir-badge').textContent = data.badge;
+      document.getElementById('dir-title').textContent = data.title;
+      document.getElementById('job-keyword').value = '';
+      document.getElementById('job-region-filter').value = data.defaultFilter;
 
-      // Render Courses
-      renderCourses(cfg.courses);
-
-      // Evaluate Languages
-      evaluateLanguages();
-
-      // Render Direct Live Portals
-      renderPortalLinks(cfg.portals);
-
-      // Set default filter values & load live jobs
-      document.getElementById('job-search-input').value = '';
-      document.getElementById('job-location-filter').value = cfg.defaultLocation;
-
-      goToScreen(3);
-
-      // Fetch real live jobs if not yet loaded
-      if (appState.liveApiJobs.length === 0) {
-        fetchLiveJobs(false);
-      } else {
-        filterAndRenderJobs();
-      }
-    }
-
-    function renderCourses(courses) {
-      const container = document.getElementById('courses-list');
-      container.innerHTML = courses.map(course => {
-        const isSaved = appState.savedCourses.has(course.id);
+      // Weiterbildungen rendern
+      const coursesContainer = document.getElementById('courses-list');
+      coursesContainer.innerHTML = data.courses.map(c => {
+        const isSaved = savedCourses.has(c.id);
         return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition">
+          <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/60 hover:bg-white transition space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900 leading-snug">${course.title}</h3>
-              <button
-                onclick="toggleSaveCourse('${course.id}')"
-                class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${
-                  isSaved
-                    ? 'bg-amber-50 text-amber-700 border-amber-300'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400'
-                }"
-              >
-                ${isSaved ? '★ Gemerkt' : '☆ Merken'}
+              <h4 class="text-sm font-bold text-slate-900 leading-snug">${c.title}</h4>
+              <button type="button" onclick="toggleSaveCourse('${c.id}')"
+                class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${isSaved ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                ${isSaved ? '✓ Gemerkt' : '+ Merken'}
               </button>
             </div>
-            <p class="text-xs text-slate-600 mt-1">${course.provider}</p>
-            <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] font-medium">
-              <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${course.duration}</span>
-              <span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-700">${course.funding}</span>
+            <p class="text-xs text-slate-600">${c.desc}</p>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] pt-1">
+              <span class="text-slate-500">🏫 ${c.provider}</span>
+              <span class="font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200/70">${c.funding}</span>
             </div>
           </div>
         `;
       }).join('');
-      updateSavedCoursesCounter();
-    }
 
-    function toggleSaveCourse(courseId) {
-      if (appState.savedCourses.has(courseId)) {
-        appState.savedCourses.delete(courseId);
+      // 1-Klick-Live-Direktlinks rendern
+      const portalsContainer = document.getElementById('live-portal-links');
+      portalsContainer.innerHTML = data.portals.map(p =>
+        `<a href="${p.url}" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 shadow-2xs transition">
+          <span>${p.label}</span>
+          <span>↗</span>
+        </a>`
+      ).join('');
+
+      evaluateLanguages();
+      goToStep(3);
+
+      if (liveApiJobs.length === 0) {
+        fetchLiveJobs(false);
       } else {
-        appState.savedCourses.add(courseId);
-        showNotification('Kurs auf deiner Merkliste gespeichert.');
+        renderFilteredLiveJobs();
       }
-      renderCourses(directionConfigs[appState.currentDirection].courses);
     }
 
-    function updateSavedCoursesCounter() {
-      const el = document.getElementById('saved-courses-count');
-      if (el) el.textContent = `${appState.savedCourses.size} gemerkt`;
+    function toggleSaveCourse(id) {
+      if (savedCourses.has(id)) {
+        savedCourses.delete(id);
+      } else {
+        savedCourses.add(id);
+        showNotification('Weiterbildung auf deiner Merkliste gespeichert!');
+      }
+      document.getElementById('saved-courses-count').textContent = `${savedCourses.size} gemerkt`;
+      openDirection(currentDirection);
     }
 
     function evaluateLanguages() {
-      const de = document.getElementById('level-de').value;
-      const en = document.getElementById('level-en').value;
-      const box = document.getElementById('language-eval-result');
-      const dir = appState.currentDirection;
+      const de = document.getElementById('de-level').value;
+      const en = document.getElementById('en-level').value;
+      const resultEl = document.getElementById('lang-eval-result');
+      const coursesEl = document.getElementById('lang-courses-list');
 
       let advice = '';
-      if (dir === 'ausbildung2027') {
-        advice = de === 'B1'
-          ? `<strong>Empfehlung für Ausbildung 2027:</strong> Mit Deutsch <strong>B1</strong> solltest du parallel einen <strong>BAMF-Berufssprachkurs B2</strong> starten – Berufsschulen in Brandenburg/Berlin erwarten meist B2.`
-          : `<strong>Top-Voraussetzung:</strong> Mit Deutsch <strong>${de}</strong> erfüllst du die sprachlichen Anforderungen für IHK-Ausbildungen 2027 in Falkensee, Dallgow & Spandau.`;
-      } else if (dir === 'lokal_nah') {
-        advice = de === 'B1'
-          ? `<strong>Empfehlung vor Ort:</strong> Für Backoffice, Havelpark & Karls reicht <strong>B1/B2</strong> gut aus. Ein kurzer Kurs „Deutsch im Büro & Kundenservice“ stärkt deine Sicherheit.`
-          : `<strong>Sehr gute Passung:</strong> Mit Deutsch <strong>${de}</strong> bist du für Kundenkontakt, Verwaltung und Teamarbeit im Havelpark, bei Karls und in lokalen Büros bestens aufgestellt.`;
+      let recs = [];
+
+      if (de === 'A2' || de === 'B1') {
+        advice = `Mit Deutsch <strong>${de}</strong> empfiehlt sich für Ausbildung 2027 und Büro/Havelpark ein berufsbegleitender B2-Kurs. Für internationale Remote-QA-Stellen ist dein Englisch (<strong>${en}</strong>) schon ein starker Türöffner.`;
+        recs.push('BAMF Berufssprachkurs Deutsch B2 (kostenfrei über Agentur für Arbeit)');
       } else {
-        advice = (en === 'A2' || en === 'B1')
-          ? `<strong>Tipp für Remote QA/Support:</strong> Viele deutsche Remote-Teams arbeiten auf Deutsch (${de}), aber <strong>Business English for IT & QA (B2)</strong> verdoppelt deine Auswahl deutlich.`
-          : `<strong>Starker Vorteil:</strong> Die Kombination aus Deutsch <strong>${de}</strong> und Englisch <strong>${en}</strong> öffnet dir sowohl deutschsprachige als auch internationale Remote-QA- & Support-Stellen.`;
+        advice = `Sehr gute Ausgangslage! Mit Deutsch <strong>${de}</strong> erfüllst du die Anforderungen für Ausbildung 2027 sowie Büro-/Service-Stellen bei Karls &amp; im Havelpark problemlos.`;
       }
-      box.innerHTML = advice;
+
+      if (en === 'A2' || en === 'B1') {
+        recs.push('Business & Technical English for QA & Customer Support (B1 → B2)');
+      } else {
+        recs.push('English Communication for International Remote Teams (C1)');
+      }
+
+      resultEl.innerHTML = advice;
+      coursesEl.innerHTML = recs.map(r =>
+        `<div class="text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <span class="font-medium text-slate-800">📘 ${r}</span>
+          <a href="https://web.arbeitsagentur.de/weiterbildungssuche/suche?suchbegriff=${encodeURIComponent(r)}" target="_blank" rel="noopener noreferrer"
+            class="text-blue-600 font-semibold hover:underline shrink-0">KURSNET ↗</a>
+        </div>`
+      ).join('');
     }
 
-    function renderPortalLinks(portals) {
-      const container = document.getElementById('live-portal-links');
-      container.innerHTML = portals.map(p => `
-        <a
-          href="${p.url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-blue-200 hover:border-blue-500 hover:shadow-sm transition group"
-        >
-          <span class="text-xs font-semibold text-slate-800 group-hover:text-blue-700 leading-snug">${p.name}</span>
-          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">${p.tag} ↗</span>
-        </a>
-      `).join('');
-    }
+    // ==================== LIVE-API ANBINDUNG (REMOTIVE + ARBEITNOW) ====================
+    async function fetchLiveJobs(manualRefresh) {
+      if (isFetchingJobs) return;
+      isFetchingJobs = true;
+      const statusEl = document.getElementById('live-feed-status');
+      const container = document.getElementById('live-jobs-container');
 
-    // =========================================================================
-    // 6. ECHTE LIVE-VERBINDUNG ZU STELLEN-APIs (ARBEITNOW + REMOTIVE)
-    // =========================================================================
-    async function fetchLiveJobs(manualTrigger) {
-      if (appState.isFetchingLive) return;
-      appState.isFetchingLive = true;
-
-      const statusBadge = document.getElementById('live-status-badge');
-      const summaryEl = document.getElementById('jobs-result-summary');
-      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span><span>Verbinde Live-API...</span>`;
-      summaryEl.textContent = 'Rufe aktuelle Live-Stellenangebote von öffentlichen Job-APIs ab...';
+      statusEl.textContent = '⏳ Lade aktuelle Live-Stellen aus Remotive & Arbeitnow...';
+      container.innerHTML = `
+        <div class="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl flex flex-col items-center gap-2">
+          <div class="spinner"></div>
+          <span>Verbinde mit Live-Jobbörsen (Remote QA/Support &amp; Deutschland)...</span>
+        </div>`;
 
       const collected = [];
 
-      // 1) Arbeitnow Public Job Board API (CORS-fähig, deutsche & europäische Tech-/Office-/Remote-Jobs)
+      // 1. Remotive Public API (Spezialisiert auf QA & Customer Support)
       try {
-        const res = await fetch('https://www.arbeitnow.com/api/job-board-api');
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json.data)) {
-            json.data.forEach(item => {
-              collected.push({
-                title: item.title || 'Stellenangebot',
-                company: item.company_name || 'Unternehmen',
-                location: item.remote ? `Remote / ${item.location || 'Deutschland'}` : (item.location || 'Deutschland'),
-                remote: Boolean(item.remote),
-                tags: Array.isArray(item.tags) ? item.tags : [],
-                url: item.url || 'https://www.arbeitnow.com',
-                source: 'Live-API (Arbeitnow)'
-              });
+        const [remQaRes, remSupRes] = await Promise.allSettled([
+          fetch('https://remotive.com/api/remote-jobs?category=qa&limit=15'),
+          fetch('https://remotive.com/api/remote-jobs?category=customer-support&limit=15')
+        ]);
+
+        if (remQaRes.status === 'fulfilled' && remQaRes.value.ok) {
+          const data = await remQaRes.value.json();
+          (data.jobs || []).forEach(j => {
+            collected.push({
+              title: j.title,
+              company: j.company_name,
+              location: j.candidate_required_location || 'Remote',
+              type: 'Remote • QA',
+              category: 'remote',
+              url: j.url,
+              source: 'Remotive Live'
             });
-          }
+          });
         }
-      } catch (err) {
-        console.warn('Arbeitnow API nicht erreichbar:', err);
+
+        if (remSupRes.status === 'fulfilled' && remSupRes.value.ok) {
+          const data = await remSupRes.value.json();
+          (data.jobs || []).forEach(j => {
+            collected.push({
+              title: j.title,
+              company: j.company_name,
+              location: j.candidate_required_location || 'Remote',
+              type: 'Remote • Kundensupport',
+              category: 'remote',
+              url: j.url,
+              source: 'Remotive Live'
+            });
+          });
+        }
+      } catch (e) {
+        console.warn('Remotive fetch warning:', e);
       }
 
-      // 2) Remotive Public API (Spezialisiert auf Remote QA & Customer Support)
+      // 2. Arbeitnow Public Job Board API (Deutschland / Berlin / Brandenburg / Remote)
       try {
-        const resRem = await fetch('https://remotive.com/api/remote-jobs?limit=40');
-        if (resRem.ok) {
-          const jsonRem = await resRem.json();
-          if (Array.isArray(jsonRem.jobs)) {
-            jsonRem.jobs.forEach(item => {
-              collected.push({
-                title: item.title || 'Remote Position',
-                company: item.company_name || 'Remote Company',
-                location: `Remote (${item.candidate_required_location || 'Worldwide / EU'})`,
-                remote: true,
-                tags: [item.category || 'Remote', ...(Array.isArray(item.tags) ? item.tags.slice(0, 3) : [])],
-                url: item.url || 'https://remotive.com',
-                source: 'Live-API (Remotive)'
-              });
+        const arbRes = await fetch('https://www.arbeitnow.com/api/job-board-api');
+        if (arbRes.ok) {
+          const arbData = await arbRes.json();
+          (arbData.data || []).slice(0, 45).forEach(j => {
+            const loc = j.location || 'Deutschland';
+            const isLocal = /berlin|brandenburg|spandau|falkensee|dallgow|elstal|potsdam/i.test(loc);
+            collected.push({
+              title: j.title,
+              company: j.company_name,
+              location: j.remote ? `${loc} (Remote möglich)` : loc,
+              type: j.remote ? 'Remote / Hybrid' : 'Vor Ort',
+              category: j.remote ? 'remote' : (isLocal ? 'region' : 'region'),
+              url: j.url,
+              source: 'Arbeitnow Live'
             });
-          }
+          });
         }
-      } catch (err) {
-        console.warn('Remotive API nicht erreichbar:', err);
+      } catch (e) {
+        console.warn('Arbeitnow fetch warning:', e);
       }
 
-      appState.liveApiJobs = collected;
-      appState.isFetchingLive = false;
-
-      if (collected.length > 0) {
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Live-API verbunden (${collected.length} Stellen)</span>`;
-        if (manualTrigger) {
-          showNotification(`${collected.length} aktuelle Live-Stellen erfolgreich synchronisiert.`);
-        }
-      } else {
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span><span>Direkt-Portale aktiv</span>`;
+      liveApiJobs = collected;
+      isFetchingJobs = false;
+      if (manualRefresh && collected.length > 0) {
+        showNotification(`${collected.length} aktuelle Live-Stellen erfolgreich synchronisiert!`);
       }
-
-      filterAndRenderJobs();
+      renderFilteredLiveJobs();
     }
 
-    function calculateMatchScore(jobTitle, jobLocation, tags) {
-      const cv = appState.cvText.toLowerCase();
-      const combined = `${jobTitle} ${jobLocation} ${(tags || []).join(' ')}`.toLowerCase();
-      let score = 68;
-
-      const checkPairs = [
-        ['qa', 12],
-        ['test', 12],
-        ['quality', 10],
-        ['support', 10],
-        ['customer', 8],
-        ['kunden', 8],
-        ['büro', 9],
-        ['office', 8],
-        ['admin', 8],
-        ['ausbildung', 12],
-        ['falkensee', 12],
-        ['dallgow', 12],
-        ['spandau', 10],
-        ['berlin', 8],
-        ['remote', 8]
-      ];
-
-      checkPairs.forEach(([word, pts]) => {
-        if (combined.includes(word) && (cv.includes(word) || word === 'falkensee' || word === 'dallgow' || word === 'spandau')) {
-          score += pts;
-        }
-      });
-
-      return Math.min(98, score);
+    function calculateMatchScore(job) {
+      const cv = (document.getElementById('cv-text').value || '').toLowerCase();
+      const text = `${job.title} ${job.type} ${job.location}`.toLowerCase();
+      let score = 74;
+      if (/qa|quality|test|support|customer|kunden|büro|office|admin|ausbildung/i.test(text)) score += 14;
+      if (/remote|homeoffice|berlin|spandau|falkensee|dallgow|elstal|brandenburg/i.test(text)) score += 6;
+      if (/15|senior|jira|prozess/i.test(cv) && /qa|test|support|quality|prozess/i.test(text)) score += 4;
+      return Math.min(score, 98);
     }
 
-    function filterAndRenderJobs() {
-      const dirKey = appState.currentDirection;
-      const cfg = directionConfigs[dirKey];
-      const searchVal = (document.getElementById('job-search-input').value || '').trim().toLowerCase();
-      const locFilter = document.getElementById('job-location-filter').value;
+    function renderFilteredLiveJobs() {
+      const keyword = document.getElementById('job-keyword').value.trim().toLowerCase();
+      const regionFilter = document.getElementById('job-region-filter').value;
+      const statusEl = document.getElementById('live-feed-status');
+      const container = document.getElementById('live-jobs-container');
 
-      // 1. Regionale/Richtungs-Treffer (mit direkter Live-Verlinkung zu den Stellenbörsen)
-      const regionalItems = cfg.regionalBenchmarks.map(b => ({
-        title: b.title,
-        company: b.company,
-        location: b.location,
-        type: b.type,
-        url: b.url,
-        source: 'Regionale Live-Suche',
-        score: calculateMatchScore(b.title, b.location, b.keywords)
-      }));
+      let filtered = liveApiJobs.filter(job => {
+        const hay = `${job.title} ${job.company} ${job.location} ${job.type}`.toLowerCase();
+        if (keyword && !hay.includes(keyword)) return false;
 
-      // 2. Echte Live-API-Stellen filtern passend zur gewählten Richtung
-      const apiMatches = appState.liveApiJobs
-        .filter(job => {
-          const text = `${job.title} ${job.company} ${job.location} ${job.tags.join(' ')}`.toLowerCase();
-          if (dirKey === 'ausbildung2027') {
-            return text.includes('ausbildung') || text.includes('junior') || text.includes('trainee') || text.includes('informatik') || text.includes('berlin');
-          }
-          if (dirKey === 'lokal_nah') {
-            return text.includes('berlin') || text.includes('brandenburg') || text.includes('office') || text.includes('büro') || text.includes('support') || text.includes('admin');
-          }
-          // remote_qa_support
-          return (job.remote || text.includes('remote')) &&
-            (text.includes('qa') || text.includes('quality') || text.includes('test') || text.includes('support') || text.includes('customer'));
-        })
-        .map(job => ({
-          title: job.title,
-          company: job.company,
-          location: job.location,
-          type: job.tags.slice(0, 2).join(' • ') || 'Live-Stellenangebot',
-          url: job.url,
-          source: job.source,
-          score: calculateMatchScore(job.title, job.location, job.tags)
-        }));
-
-      // Kombinieren & nach Suchwort / Ort filtern
-      let combined = [...regionalItems, ...apiMatches].filter(item => {
-        const fullText = `${item.title} ${item.company} ${item.location} ${item.type}`.toLowerCase();
-        const matchesKeyword = !searchVal || fullText.includes(searchVal);
-        const matchesLoc = locFilter === 'all' || fullText.includes(locFilter.toLowerCase());
-        return matchesKeyword && matchesLoc;
+        if (regionFilter === 'remote') {
+          return job.category === 'remote' || /remote|homeoffice/i.test(hay);
+        }
+        if (regionFilter === 'region') {
+          return /berlin|spandau|falkensee|dallgow|brandenburg|potsdam|ausbildung/i.test(hay);
+        }
+        if (regionFilter === 'karls') {
+          return /dallgow|elstal|falkensee|berlin|spandau|büro|office|service|support|operations/i.test(hay);
+        }
+        return true;
       });
+
+      // Bei Option 3 (Remote) bevorzugt QA & Support anzeigen
+      if (currentDirection === 3 && !keyword) {
+        const qaFirst = filtered.filter(j => /qa|quality|test|support|customer/i.test(j.title));
+        if (qaFirst.length > 0) filtered = qaFirst;
+      }
 
       // Nach Match-Score sortieren
-      combined.sort((a, b) => b.score - a.score);
-      const displayList = combined.slice(0, 12);
+      filtered.sort((a, b) => calculateMatchScore(b) - calculateMatchScore(a));
+      const shown = filtered.slice(0, 12);
 
-      const summaryEl = document.getElementById('jobs-result-summary');
-      summaryEl.textContent = `${displayList.length} passende Live-Ergebnisse angezeigt`;
-
-      const listContainer = document.getElementById('jobs-list-container');
-      if (displayList.length === 0) {
-        listContainer.innerHTML = `
-          <div class="p-6 rounded-xl border border-dashed border-slate-300 text-center text-sm text-slate-600">
-            Keine Treffer für diesen Filter in der Schnellliste. Nutze direkt die vorausgefüllten Live-Portale oben oder setze den Ortsfilter auf „Alle passenden Orte“.
-          </div>
-        `;
+      if (liveApiJobs.length === 0) {
+        statusEl.textContent = 'Live-API aktuell eingeschränkt – nutze oben die 1-Klick-Live-Portale für tagesaktuelle Treffer.';
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            Für lokale Stellen in <strong>Falkensee, Dallgow-Döberitz, Karls Erlebnis-Dorf Elstal</strong> und <strong>Ausbildung 2027</strong> öffnen die blauen Buttons oben direkt die tagesaktuellen Original-Suchergebnisse der Bundesagentur für Arbeit, Karls, Ausbildung.de, StepStone &amp; Indeed.
+          </div>`;
         return;
       }
 
-      listContainer.innerHTML = displayList.map(job => `
-        <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                ${job.score}% Profil-Match
-              </span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
-                ${job.source}
-              </span>
-            </div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">${job.title}</h3>
-            <p class="text-xs text-slate-600">
-              <strong>${job.company}</strong> • ${job.location}
-            </p>
-            <p class="text-[11px] text-slate-500">${job.type}</p>
-          </div>
+      statusEl.textContent = `● ${filtered.length} Live-Stellen gefunden (${shown.length} angezeigt)`;
 
-          <a
-            href="${job.url}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition"
-          >
-            <span>Stelle live öffnen</span>
-            <span>&nearr;</span>
-          </a>
-        </div>
-      `).join('');
+      if (shown.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Keine Treffer für diesen Suchbegriff im internationalen API-Feed. Nutze oben die <strong>1-Klick-Live-Portale</strong> für lokale Stellen in Falkensee, Dallgow, Karls &amp; Ausbildung 2027!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = shown.map(job => {
+        const match = calculateMatchScore(job);
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">${match}% Profil-Match</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${job.source}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">${job.title}</h4>
+              <p class="text-xs text-slate-600">${job.company} • 📍 ${job.location}</p>
+            </div>
+            <a href="${job.url}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+              Stelle ansehen ↗
+            </a>
+          </div>
+        `;
+      }).join('');
     }
   </script>
 </body>
